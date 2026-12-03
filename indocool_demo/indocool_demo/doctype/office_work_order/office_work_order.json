@@ -1,0 +1,290 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 15:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "job",
+  "customer",
+  "customer_po_number",
+  "location",
+  "sales_person",
+  "cb1",
+  "wo_date",
+  "wo_done_by",
+  "order_description",
+  "sec_equip",
+  "equipment",
+  "make",
+  "model",
+  "cb2",
+  "isc_part_number",
+  "isc_stock_code",
+  "sec_instr",
+  "job_instruction",
+  "engineering_instruction",
+  "production_instruction",
+  "sec_deliv",
+  "delivery_required",
+  "delivery_limit_date",
+  "term_of_payment",
+  "cb3",
+  "paint_colour",
+  "final_packaging_type",
+  "final_transport_type",
+  "delivery_point",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "job",
+   "fieldtype": "Link",
+   "label": "Job Number",
+   "options": "Logbook",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "fetch_from": "job.customer",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "customer_po_number",
+   "fieldtype": "Data",
+   "label": "Customer PO Number"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "default": "Stock Bogor"
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Data",
+   "label": "Sales Person"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wo_date",
+   "fieldtype": "Date",
+   "label": "WO Date",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "wo_done_by",
+   "fieldtype": "Link",
+   "label": "WO Done By",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "order_description",
+   "fieldtype": "Select",
+   "label": "Order Description",
+   "options": "\nSupply\nFabrication\nComponent\nPart (Seal, Rad Cap, Tube, etc.)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sec_equip",
+   "fieldtype": "Section Break",
+   "label": "Equipment"
+  },
+  {
+   "fieldname": "equipment",
+   "fieldtype": "Data",
+   "label": "Equipment",
+   "fetch_from": "job.equipment",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "make",
+   "fieldtype": "Data",
+   "label": "Make",
+   "fetch_from": "job.make",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "fetch_from": "job.model",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "isc_part_number",
+   "fieldtype": "Data",
+   "label": "ISC Part Number",
+   "fetch_from": "job.isc_part_no",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "isc_stock_code",
+   "fieldtype": "Data",
+   "label": "ISC Stock Code",
+   "fetch_from": "job.stock_code",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "sec_instr",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "job_instruction",
+   "fieldtype": "Small Text",
+   "label": "Job Instruction"
+  },
+  {
+   "fieldname": "engineering_instruction",
+   "fieldtype": "Small Text",
+   "label": "Engineering Instruction"
+  },
+  {
+   "fieldname": "production_instruction",
+   "fieldtype": "Small Text",
+   "label": "Production Instruction"
+  },
+  {
+   "fieldname": "sec_deliv",
+   "fieldtype": "Section Break",
+   "label": "Delivery & Terms"
+  },
+  {
+   "fieldname": "delivery_required",
+   "fieldtype": "Select",
+   "label": "Delivery Required",
+   "options": "\nSame Day\nNext Day\nLimit\nNo Limit"
+  },
+  {
+   "fieldname": "delivery_limit_date",
+   "fieldtype": "Date",
+   "label": "Delivery Limit Date",
+   "depends_on": "eval:doc.delivery_required=='Limit'"
+  },
+  {
+   "fieldname": "term_of_payment",
+   "fieldtype": "Data",
+   "label": "Term Of Payment"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "paint_colour",
+   "fieldtype": "Data",
+   "label": "Paint Colour"
+  },
+  {
+   "fieldname": "final_packaging_type",
+   "fieldtype": "Data",
+   "label": "Final Packaging Type"
+  },
+  {
+   "fieldname": "final_transport_type",
+   "fieldtype": "Data",
+   "label": "Final Transport Type"
+  },
+  {
+   "fieldname": "delivery_point",
+   "fieldtype": "Data",
+   "label": "Delivery Point"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Office Work Order",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-03 18:00:00",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Office Work Order",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "email": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "export": 1
+  },
+  {
+   "role": "Customer Support",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "email": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "export": 1
+  },
+  {
+   "role": "Office Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "email": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "export": 1
+  },
+  {
+   "role": "Production Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "email": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "export": 1
+  }
+ ],
+ "autoname": "field:job",
+ "is_submittable": 1,
+ "title_field": "job"
+}

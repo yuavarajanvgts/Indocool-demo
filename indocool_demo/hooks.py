@@ -283,3 +283,21 @@ add_to_apps_screen = [
 after_install = "indocool_demo.setup.after_install"
 after_migrate = "indocool_demo.setup.after_migrate"
 
+
+jinja = {"methods": ["indocool_demo.api.office_wo_qr"]}
+
+# ISC fields on the standard Work Order
+doctype_js = {"Work Order": "public/js/work_order.js"}
+
+
+# Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)
+fixtures = [
+	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
+	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
+	{"dt": "Print Format", "filters": [["name", "in", [
+		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List"]]]},
+	{"dt": "Workflow", "filters": [["name", "=", "Indocool MR Approval"]]},
+	{"dt": "Workflow State", "filters": [["name", "in", ["Pending Approval", "Draft", "Rejected", "Approved", "Pending"]]]},
+	{"dt": "Workflow Action Master", "filters": [["name", "in", ["Request Approval", "Review", "Reject", "Approve"]]]},
+	{"dt": "Notification", "filters": [["name", "=", "Material Request Receipt Notification"]]},
+]

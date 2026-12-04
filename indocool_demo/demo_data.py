@@ -81,7 +81,209 @@ def load():
 			lb.insert()
 		finally:
 			frappe.flags.in_import = False
+	_more_logbooks()
+	_office_wo("18882", company)
+	_eng_package("18882", company, abbr)
+	_transfer_mr("18882", company, abbr, main)
+	_work_order("18882", company, abbr)
+	_procurement("18882", company, abbr)
+	_match_forms("18882")
+	_fill_work_order("18882")
+	_sync_logbook_series()
 	frappe.db.commit()
+
+
+EXTRA_JOBS = [  # name, job_type, status, requested_by, description, equipment, make, model, part no
+	("18883", "Tube Manufacturing", "Quoted", "Email", "50x Ea Radiator Tubes 12 mm x 450 mm", "Excavator", "Caterpillar", "336D", "TB-2201"),
+	("18884", "Supply", "Current", "Phone", "2x Ea Radiator Cap 16 psi", "Dump Truck", "Komatsu", "HD785-7", "RC-0160"),
+	("18885", "Service & Repair", "WIP", "WhatsApp", "Repair leaking core and re-seal tanks", "Loader", "Komatsu", "WA470-6", "RP-4470"),
+	("18886", "General Manufacturing", "Waiting Payment", "Email", "Fabricate bracket set for fan guard", "Grader", "Caterpillar", "14M", "FG-1400"),
+]
+
+
+def _more_logbooks():
+	for name, jt, st, rb, desc, eq, make, model, pn in EXTRA_JOBS:
+		if frappe.db.exists("Logbook", name):
+			continue
+		lb = frappe.new_doc("Logbook")
+		lb.name = name
+		lb.update({"customer": "ISC STOCK BGR", "job_type": jt, "job_status": st, "requested_by": rb, "description": desc,
+			"equipment": eq, "make": make, "model": model, "isc_part_no": pn})
+		frappe.flags.in_import = True
+		try:
+			lb.insert()
+		finally:
+			frappe.flags.in_import = False
+
+
+def _office_wo(job, company):
+	if frappe.db.exists("Office Work Order", job):
+		return
+	doc = frappe.get_doc({"doctype": "Office Work Order", "job": job, "customer": "ISC STOCK BGR",
+		"customer_po_number": "PO-ISC-0451", "location": "Bangalore", "sales_person": "Demo Sales",
+		"wo_date": frappe.utils.today(), "wo_done_by": "Administrator", "od_fabrication": 1, "customer_number": "C-1163-00",
+		"equipment": "Dozer", "make": "Komatsu", "model": "D85ESS-2", "isc_part_number": "61181B", "isc_stock_code": FG,
+		"job_instruction": "Fabricate steel work for removable tube radiator suit Komatsu D85ESS",
+		"engineering_instruction": "Prepare drawings and cut list as per ISC drawing 61181B",
+		"production_instruction": "Bend, weld and paint as per BOM operations",
+		"delivery_required": "Next Day", "term_of_payment": "30 days", "paint_colour": "Komatsu Yellow",
+		"final_packaging_type": "Wooden crate", "final_transport_type": "Road", "delivery_point": "ISC Stock Bangalore"})
+	doc.insert()
+	doc.submit()
+
+
+def _eng_package(job, company, abbr):
+	if frappe.db.exists("Engineering Package", job):
+		return
+	doc = frappe.new_doc("Engineering Package")
+	doc.update({"job": job, "customer": "ISC STOCK BGR", "item": FG,
+		"bom": frappe.db.get_value("BOM", {"item": FG, "is_active": 1}), "notes": "Sample package released to PPC"})
+	doc.append("drawings", {"drawing_no": "DWG-61181B-01", "description": "Radiator steel work - general assembly"})
+	doc.append("drawings", {"drawing_no": "DWG-61181B-02", "description": "Filler neck and block mod kit details"})
+	for code, name, _r, wh in ITEMS:
+		doc.append("pick_list", {"item_code": code, "description": name, "qty": BOM_QTY[code],
+			"uom": "Litre" if code in ("S-482", "S-544", "S-465") else "Nos", "section_warehouse": f"{wh} - {abbr}"})
+	doc.insert()
+	doc.submit()
+
+
+def _transfer_mr(job, company, abbr, main):
+	if frappe.db.exists("Material Request", {"job_number": job, "material_request_type": "Material Transfer"}):
+		return
+	today = frappe.utils.today()
+	mr = frappe.new_doc("Material Request")
+	mr.update({"material_request_type": "Material Transfer", "company": company, "job_number": job,
+		"mr_reason": "Stock Transfer", "transaction_date": today, "schedule_date": today})
+	for code, _n, _r, wh in ITEMS:
+		if code == "S-312":
+			continue  # no stock in main warehouse -> goes through procurement
+		mr.append("items", {"item_code": code, "qty": BOM_QTY[code], "warehouse": f"{wh} - {abbr}",
+			"from_warehouse": main, "schedule_date": today})
+	mr.insert()
+	_try_submit(mr)
+
+
+def _work_order(job, company, abbr):
+	if frappe.db.exists("Work Order", {"job_number": job}):
+		return
+	bom = frappe.db.get_value("BOM", {"item": FG, "is_active": 1})
+	wo = frappe.new_doc("Work Order")
+	wo.update({"production_item": FG, "bom_no": bom, "qty": 1, "company": company, "job_number": job,
+		"office_work_order": job if frappe.db.exists("Office Work Order", job) else None,
+		"fg_warehouse": f"Stores - {abbr}", "wip_warehouse": f"Work In Progress - {abbr}",
+		"planned_start_date": frappe.utils.now_datetime(), "use_multi_level_bom": 0})
+	wo.set_work_order_operations()
+	wo.set_required_items()
+	for op in wo.operations:
+		op.workstation = op.workstation or op.operation
+	wo.insert()
+	wo.submit()  # creates Job Cards (one per operation)
+
+
+def _procurement(job, company, abbr):
+	"""S-312 has no stock: Material Request (Purchase) -> Purchase Order -> Purchase Receipt."""
+	if not frappe.db.exists("Supplier", "Demo Fasteners Pvt Ltd"):
+		frappe.get_doc({"doctype": "Supplier", "supplier_name": "Demo Fasteners Pvt Ltd", "supplier_group": "Hardware",
+			"supplier_type": "Company"}).insert()
+	today = frappe.utils.today()
+	mr_name = frappe.db.get_value("Material Request", {"job_number": job, "material_request_type": "Purchase"})
+	if not mr_name:
+		mr = frappe.new_doc("Material Request")
+		mr.update({"material_request_type": "Purchase", "company": company, "job_number": job, "mr_reason": "Procurement",
+			"transaction_date": today, "schedule_date": today})
+		mr.append("items", {"item_code": "S-312", "qty": 50, "warehouse": f"Welding Store - {abbr}", "schedule_date": today, "rate": 2500})
+		mr.insert()
+		_try_submit(mr)
+		mr_name = mr.name
+	if frappe.db.exists("Purchase Order", {"supplier": "Demo Fasteners Pvt Ltd", "docstatus": 1}):
+		return
+	po = frappe.new_doc("Purchase Order")
+	po.update({"supplier": "Demo Fasteners Pvt Ltd", "company": company, "transaction_date": today, "schedule_date": today})
+	po.append("items", {"item_code": "S-312", "qty": 50, "rate": 2500, "warehouse": f"Welding Store - {abbr}", "schedule_date": today,
+		"material_request": mr_name if frappe.db.get_value("Material Request", mr_name, "docstatus") == 1 else None,
+		"material_request_item": frappe.db.get_value("Material Request Item", {"parent": mr_name}, "name")
+			if frappe.db.get_value("Material Request", mr_name, "docstatus") == 1 else None})
+	po.insert()
+	po.submit()
+	from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+	pr = make_purchase_receipt(po.name)
+	pr.insert()
+	pr.submit()
+
+
+WORK_LINES = ["Plasma cutting tube sheet", "Plasma cutting bracket support top + btm tank", "Flame cutting bracket block top tank",
+	"Shearing plate 5 mm tank + end tank + S/M", "Bending tank + S/M", "Shearing deflection plate top + btm tank",
+	"Cutting disc deflection plate btm tank", "Cutting dropsaw pipe 2in + plate bar 38 x 12", "Plasma cutting tank hole in/out pipe",
+	"Welding baling pipe in/out pipe 2in", "Weld baling pipe in/out pipe 2in + overflow round bar 12 mm", "Milling bracket block + drill + tap",
+	"Drill bracket support btm tank", "Drill S/M", "Cut tube sheet + ITS bar", "Bending lifting + bracket support btm tank",
+	"Welding tank to end tank", "Welding top tank to deflection plate", "Welding tube sheet", "Welding in pipe + bracket support"]
+
+def _match_forms(job):
+	"""Fill the ISC-form specific fields for job 18882 using the values on the sample PDFs (Indocool_information/Manufacturing Job)."""
+	today = frappe.utils.today()
+	# Office Work Order (already submitted -> write directly)
+	if frappe.db.exists("Office Work Order", job):
+		frappe.db.set_value("Office Work Order", job, {"customer_number": "C-1163-00", "od_fabrication": 1, "location": "Stock Bogor",
+			"wo_date": "2026-11-05", "delivery_required": "Limit", "term_of_payment": "N/A", "paint_colour": "as per eng's design",
+			"final_packaging_type": "Plywood box", "final_transport_type": "N/A", "delivery_point": "N/A", "sales_person": "N/A",
+			"customer_po_number": "N/A", "job_instruction": "1x ea - ISC Stock - Steel Work Radiator",
+			"engineering_instruction": "Please issue drawing to production team",
+			"production_instruction": "Please process this job as per scope of supply and as per eng's design"}, update_modified=False)
+	# Engineering Package -> Pick List form
+	if frappe.db.exists("Engineering Package", job):
+		frappe.db.set_value("Engineering Package", job, {"branch_location": "Bogor", "attention": "Procurement"}, update_modified=False)
+		for r in frappe.get_all("Engineering Package Pick Item", {"parent": job}, ["name"]):
+			frappe.db.set_value("Engineering Package Pick Item", r.name, {"date_required": "2026-11-06", "section_head": "Mukti"}, update_modified=False)
+	# Material Requests -> MR sheet
+	for m in frappe.get_all("Material Request", {"job_number": job}, pluck="name"):
+		frappe.db.set_value("Material Request", m, {"mr_department": "Workshop/Production", "mr_allocation": "JN", "mr_branch_location": "Bogor",
+			"mr_description": "Steel work radiator Komatsu D85ESS"}, update_modified=False)
+	if not frappe.db.exists("Raw Material List", job):
+		d = frappe.get_doc({"doctype": "Raw Material List", "job": job})
+		for i, (code, cut, dt) in enumerate([("S-482", 0.75, "2026-11-23"), ("S-544", 0.25, None), ("S-465", 0.75, None), ("S-544", 0.25, "2026-11-23")], 1):
+			d.append("items", {"line_item": i, "part_no": code, "cut_size": cut, "uom": "Litre", "date": dt})
+		d.insert()
+
+
+def _fill_work_order(job):
+	"""ISC 'Work Order - By Production' values for the job, on ERPNext's Work Order (values from Work Order Production.pdf)."""
+	wo = frappe.db.get_value("Work Order", {"job_number": job})
+	if not wo or frappe.db.get_value("Work Order", wo, "wo_date"):
+		return
+	frappe.db.set_value("Work Order", wo, {
+		"wo_date": "2026-11-06", "wo_done_by": "Administrator", "wo_customer": "ISC STOCK BGR", "dispatch_date_required": "2026-11-27",
+		"wo_item_description": "FABRICATION STEEL WORK", "wo_equipment": "DOZER", "wo_make": "KOMATSU", "wo_model": "D85ESS",
+		"isc_part_number": f"61181B/{FG}", "wo_revision": 0, "wo_sales_person": "-", "cust_contact_name": "-",
+		"reason_for_release": "WO FROM CUSTOMER SUPPORT", "wo_paint_colour": "N/A", "direct_purchase_from": "N/A", "po_out_to_suppliers": "N/A",
+		"wo_final_packaging": "PLYWOOD BOX", "wo_final_transport": "N/A", "availability_required": "Limit", "availability_limit_date": "2026-11-27",
+		"office_work_order": job if frappe.db.exists("Office Work Order", job) else None,
+		"basic_instruction": "#FABRICATION : PLEASE FABRICATE 1 X EA STEEL WORK RADIATOR AS PER ENGINEERING DESIGN\n#PACKAGING : PLEASE CRATE MAKING PLYWOOD BOX AS PER SIZE THIS JOB",
+	}, update_modified=False)
+	if not frappe.db.exists("Production WO Work Description", {"parent": wo, "parenttype": "Work Order"}):
+		row = frappe.get_doc({"doctype": "Production WO Work Description", "parent": wo, "parenttype": "Work Order", "parentfield": "work_descriptions",
+			"idx": 1, "job_type": "Fabrication", "job": job, "make": "Steel Frame", "model": "Komatsu D85ESS", "date_commenced": "2026-11-06",
+			"date_completed": "2026-11-20", "completed_by": "Lini", "date_complete": "2026-11-20", "work_carried_out": "\n".join(WORK_LINES)})
+		row.name = frappe.generate_hash(length=10)
+		row.db_insert()
+
+
+def _sync_logbook_series():
+	"""Logbooks created with a typed-in number do not move the naming counter; keep the counter at the highest existing job number,
+	otherwise the next auto number collides ("Logbook 18885 already exists")."""
+	nums = [int(n) for n in frappe.get_all("Logbook", pluck="name") if str(n).isdigit()]
+	if not nums:
+		return
+	if frappe.db.sql("select name from `tabSeries` where name = ''"):
+		frappe.db.sql("update `tabSeries` set current = greatest(current, %s) where name = ''", max(nums))
+	else:
+		frappe.db.sql("insert into `tabSeries` (name, current) values ('', %s)", max(nums))
+
+
+def _try_submit(doc):
+	try:
+		doc.submit()
+	except Exception as e:  # e.g. approval workflow controls submission
+		print(f"{doc.doctype} {doc.name} left as draft: {e}")
 
 
 def _item(code, name, rate, group):

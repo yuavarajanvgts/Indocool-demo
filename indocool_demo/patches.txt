@@ -5,3 +5,7 @@ indocool_demo.patches.v0_0_1.create_roles
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+indocool_demo.patches.v0_0_2.remove_unused_doctypes
+indocool_demo.patches.v0_0_3.move_work_description_into_pwo
+indocool_demo.patches.v0_0_3.remove_work_description_doctypes
+indocool_demo.patches.v0_0_4.retire_production_work_order_doctype

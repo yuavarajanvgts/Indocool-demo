@@ -17,10 +17,10 @@ frappe.ui.form.on("Engineering Package", {
 		}, __("Section Head"));
 		if (frm.doc.docstatus == 1) {
 			frm.add_custom_button(__("Create Production Work Order (Step 7)"), () => {
-				frappe.new_doc("Work Order", {
-					job_number: frm.doc.job,
-					production_item: frm.doc.item,
-					bom_no: frm.doc.bom,
+				frappe.db.get_value("Work Order", { job_number: frm.doc.job }, "name").then((r) => {
+					const name = r.message && r.message.name;
+					if (name) frappe.set_route("Form", "Work Order", name);
+					else frappe.new_doc("Work Order", { job_number: frm.doc.job, production_item: frm.doc.item, bom_no: frm.doc.bom });
 				});
 			}, __("PPC"));
 		}

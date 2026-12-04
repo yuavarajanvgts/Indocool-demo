@@ -6,12 +6,23 @@
  "field_order": [
   "item_code",
   "description",
+  "size_nominal",
+  "size_unit",
   "qty",
   "uom",
+  "issue_qty",
+  "issue_uom",
+  "date_required",
+  "section_head",
   "section_warehouse",
   "available_qty",
   "available",
-  "material_request"
+  "material_request",
+  "warehouse_date",
+  "warehouse_sign",
+  "supervisor_date",
+  "supervisor_sign",
+  "name_transfer_to_blue_sheet"
  ],
  "fields": [
   {
@@ -30,6 +41,16 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "size_nominal",
+   "fieldtype": "Data",
+   "label": "Size & Spec (Nominal)"
+  },
+  {
+   "fieldname": "size_unit",
+   "fieldtype": "Data",
+   "label": "Size & Spec (Unit)"
+  },
+  {
    "fieldname": "qty",
    "fieldtype": "Float",
    "label": "Request Qty",
@@ -39,15 +60,36 @@
   {
    "fieldname": "uom",
    "fieldtype": "Link",
-   "label": "UOM",
+   "label": "Request Unit",
    "options": "UOM",
    "fetch_from": "item_code.stock_uom",
    "in_list_view": 1
   },
   {
+   "fieldname": "issue_qty",
+   "fieldtype": "Float",
+   "label": "Issue Qty"
+  },
+  {
+   "fieldname": "issue_uom",
+   "fieldtype": "Link",
+   "label": "Issue Unit",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "date_required",
+   "fieldtype": "Date",
+   "label": "Date Required"
+  },
+  {
+   "fieldname": "section_head",
+   "fieldtype": "Data",
+   "label": "Sec. Head (Name)"
+  },
+  {
    "fieldname": "section_warehouse",
    "fieldtype": "Link",
-   "label": "Section Warehouse",
+   "label": "Warehouse",
    "options": "Warehouse",
    "reqd": 1,
    "in_list_view": 1
@@ -72,11 +114,36 @@
    "label": "Material Request",
    "options": "Material Request",
    "read_only": 1
+  },
+  {
+   "fieldname": "warehouse_date",
+   "fieldtype": "Date",
+   "label": "Warehouse Date"
+  },
+  {
+   "fieldname": "warehouse_sign",
+   "fieldtype": "Data",
+   "label": "Warehouse Sign"
+  },
+  {
+   "fieldname": "supervisor_date",
+   "fieldtype": "Date",
+   "label": "Supervisor Date"
+  },
+  {
+   "fieldname": "supervisor_sign",
+   "fieldtype": "Data",
+   "label": "Supervisor Sign"
+  },
+  {
+   "fieldname": "name_transfer_to_blue_sheet",
+   "fieldtype": "Data",
+   "label": "Name Transfer to Blue Sheet (Initial)"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-03 15:00:00",
+ "modified": "2026-12-04 10:00:00",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Engineering Package Pick Item",

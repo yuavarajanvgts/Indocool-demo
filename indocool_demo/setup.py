@@ -19,30 +19,104 @@ def after_install():
 def after_migrate():
 	create_roles()
 	remove_project_customisation()
+	remove_old_work_order_fields()
 	create_custom_fields(CUSTOM_FIELDS, ignore_validate=True)
 	setup_naming()
 	setup_mr_workflow()
 	setup_print_formats()
+	from indocool_demo.print_formats import install
+	install()
+	make_property_setter("Work Order", None, "default_print_format", "ISC Production Work Order", "Data")
 	frappe.db.commit()
 
 
 CUSTOM_FIELDS = {
+	"Work Order": [  # the ISC "Work Order - By Production" form, as a tab of ERPNext's own Work Order
+		dict(fieldname='isc_wo_tab', fieldtype='Tab Break', insert_after='required_items', label='ISC Work Order'),
+		dict(fieldname='isc_sec_details', fieldtype='Section Break', insert_after='isc_wo_tab', label='Work Order Details'),
+		dict(fieldname='wo_date', fieldtype='Date', insert_after='isc_sec_details', label='Work Order Date', reqd=1, default='Today'),
+		dict(fieldname='wo_done_by', fieldtype='Link', insert_after='wo_date', label='Work Order Done By', options='User', default='__user'),
+		dict(fieldname='job_number', fieldtype='Link', insert_after='wo_done_by', label='Job Number / Stock Code No.', options='Logbook', reqd=1, in_standard_filter=1),
+		dict(fieldname='wo_customer', fieldtype='Link', insert_after='job_number', label='Customer', options='Customer', fetch_from='job_number.customer', fetch_if_empty=1),
+		dict(fieldname='dispatch_date_required', fieldtype='Date', insert_after='wo_customer', label='Dispatch Date Required'),
+		dict(fieldname='wo_item_description', fieldtype='Data', insert_after='dispatch_date_required', label='Item Description', fetch_from='job_number.description', fetch_if_empty=1),
+		dict(fieldname='wo_equipment', fieldtype='Data', insert_after='wo_item_description', label='Equipment', fetch_from='job_number.equipment', fetch_if_empty=1),
+		dict(fieldname='wo_make', fieldtype='Data', insert_after='wo_equipment', label='Make', fetch_from='job_number.make', fetch_if_empty=1),
+		dict(fieldname='wo_model', fieldtype='Data', insert_after='wo_make', label='Model', fetch_from='job_number.model', fetch_if_empty=1),
+		dict(fieldname='isc_part_number', fieldtype='Data', insert_after='wo_model', label='ISC Part Number / Stock Code'),
+		dict(fieldname='isc_cb1', fieldtype='Column Break', insert_after='isc_part_number'),
+		dict(fieldname='wo_revision', fieldtype='Int', insert_after='isc_cb1', label='Rev (Fill in: 0,1,2, etc)', default='0'),
+		dict(fieldname='wo_sales_person', fieldtype='Data', insert_after='wo_revision', label='Sales Person', fetch_from='office_work_order.sales_person', fetch_if_empty=1),
+		dict(fieldname='cust_contact_name', fieldtype='Data', insert_after='wo_sales_person', label='Cust Contact Name'),
+		dict(fieldname='isc_sec_reason', fieldtype='Section Break', insert_after='cust_contact_name', label='Reason for Release Work Order'),
+		dict(fieldname='reason_for_release', fieldtype='Small Text', insert_after='isc_sec_reason', label='Reason for Release Work Order', default='WO FROM CUSTOMER SUPPORT'),
+		dict(fieldname='isc_sec_basic', fieldtype='Section Break', insert_after='reason_for_release', label='Basic Instructions'),
+		dict(fieldname='basic_instruction', fieldtype='Text', insert_after='isc_sec_basic', label='Basic Instructions'),
+		dict(fieldname='isc_sec_special', fieldtype='Section Break', insert_after='basic_instruction', label='Special Instruction'),
+		dict(fieldname='special_instruction', fieldtype='Text', insert_after='isc_sec_special', label='Special Instruction'),
+		dict(fieldname='isc_sec_purchase', fieldtype='Section Break', insert_after='special_instruction', label='Paint, Purchasing & Packaging'),
+		dict(fieldname='wo_paint_colour', fieldtype='Data', insert_after='isc_sec_purchase', label='Paint Colour', default='N/A', fetch_from='office_work_order.paint_colour', fetch_if_empty=1),
+		dict(fieldname='direct_purchase_from', fieldtype='Data', insert_after='wo_paint_colour', label='Direct Purchase from', default='N/A'),
+		dict(fieldname='po_out_to_suppliers', fieldtype='Data', insert_after='direct_purchase_from', label='Purchase Order # out to suppliers', default='N/A'),
+		dict(fieldname='purchased_goods_expected_date', fieldtype='Date', insert_after='po_out_to_suppliers', label='Purchased Goods expected Date'),
+		dict(fieldname='wo_final_packaging', fieldtype='Data', insert_after='purchased_goods_expected_date', label='Final Packaging Type suit Transport', default='N/A', fetch_from='office_work_order.final_packaging_type', fetch_if_empty=1),
+		dict(fieldname='wo_final_transport', fieldtype='Data', insert_after='wo_final_packaging', label='Final Transport Type', default='N/A', fetch_from='office_work_order.final_transport_type', fetch_if_empty=1),
+		dict(fieldname='isc_cb2', fieldtype='Column Break', insert_after='wo_final_transport'),
+		dict(fieldname='availability_required', fieldtype='Select', insert_after='isc_cb2', label='Availability Required', options='\\nUrgent - Work Through\\nSame Day\\nNext Day\\nLimit\\nNo Limit'),
+		dict(fieldname='availability_limit_date', fieldtype='Date', insert_after='availability_required', label='Limit Date', depends_on="eval:doc.availability_required=='Limit'"),
+		dict(fieldname='isc_sec_note', fieldtype='Section Break', insert_after='availability_limit_date', label='Note'),
+		dict(fieldname='wo_note', fieldtype='Small Text', insert_after='isc_sec_note', label='Note', read_only=1, default='All Direct purchase cooler or components must be weighed, net weight and packaged weights given to Engineering also. Net and gross weights written on Work Description. Final packaged weight print out stapled to Blank sheet in Dispatch Docs.'),
+		dict(fieldname='isc_sec_workdesc', fieldtype='Section Break', insert_after='wo_note', label='Work Description'),
+		dict(fieldname='work_descriptions', fieldtype='Table', insert_after='isc_sec_workdesc', label='Work Description', options='Production WO Work Description', allow_on_submit=1),
+		dict(fieldname='isc_sec_links', fieldtype='Section Break', insert_after='work_descriptions', label='Links', collapsible=1),
+		dict(fieldname='office_work_order', fieldtype='Link', insert_after='isc_sec_links', label='Office Work Order', options='Office Work Order'),
+	],
 	"Material Request": [
-		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job Number", insert_after="naming_series", reqd=0, in_standard_filter=1),
+		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="JN (Job Number)", insert_after="naming_series", reqd=0, in_standard_filter=1),
 		dict(fieldname="mr_reason", fieldtype="Select", label="MR Purpose", insert_after="job_number",
 			options="\nStock Transfer\nStock Outbound\nProcurement", in_standard_filter=1),
 		dict(fieldname="section_head", fieldtype="Link", options="User", label="Section Head", insert_after="mr_reason", default="__user"),
+		dict(fieldname="mr_sheet_sec", fieldtype="Section Break", label="Material Request Sheet", insert_after="section_head"),
+		dict(fieldname="mr_customer", fieldtype="Link", options="Customer", label="Customer", insert_after="mr_sheet_sec", fetch_from="job_number.customer"),
+		dict(fieldname="mr_description", fieldtype="Data", label="Description", insert_after="mr_customer"),
+		dict(fieldname="mr_department", fieldtype="Select", label="Department", insert_after="mr_description",
+			options="\nWorkshop/Production\nSales/Marketing\nEngineering\nOffice/QHSE"),
+		dict(fieldname="mr_cb", fieldtype="Column Break", insert_after="mr_department"),
+		dict(fieldname="mr_branch_location", fieldtype="Data", label="Indocool Branch Location", insert_after="mr_cb", default="Bogor"),
+		dict(fieldname="mr_allocation", fieldtype="Select", label="Allocation", insert_after="mr_branch_location", options="JN\nSTOCK", default="JN"),
+		dict(fieldname="mr_signoff_sec", fieldtype="Section Break", label="Approvals", insert_after="mr_allocation", collapsible=1),
+		dict(fieldname="mr_approval_name", fieldtype="Data", label="Approval Manager - Name", insert_after="mr_signoff_sec"),
+		dict(fieldname="mr_approval_date", fieldtype="Date", label="Approval Manager - Date", insert_after="mr_approval_name"),
+		dict(fieldname="mr_so_cb1", fieldtype="Column Break", insert_after="mr_approval_date"),
+		dict(fieldname="mr_procurement_name", fieldtype="Data", label="Procurement - Name", insert_after="mr_so_cb1"),
+		dict(fieldname="mr_procurement_date", fieldtype="Date", label="Procurement - Date", insert_after="mr_procurement_name"),
+		dict(fieldname="mr_so_cb2", fieldtype="Column Break", insert_after="mr_procurement_date"),
+		dict(fieldname="mr_inventory_name", fieldtype="Data", label="Inventory Control - Name", insert_after="mr_so_cb2"),
+		dict(fieldname="mr_inventory_date", fieldtype="Date", label="Inventory Control - Date", insert_after="mr_inventory_name"),
 	],
-	"Work Order": [
-		dict(fieldname="indocool_wo_sec", fieldtype="Section Break", label="Indocool", insert_after="project"),
-		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job Number", insert_after="indocool_wo_sec", in_standard_filter=1),
-		dict(fieldname="office_work_order", fieldtype="Link", options="Office Work Order", label="Office Work Order", insert_after="job_number"),
-		dict(fieldname="dispatch_date_required", fieldtype="Date", label="Dispatch Date Required", insert_after="office_work_order"),
-		dict(fieldname="indocool_wo_cb", fieldtype="Column Break", insert_after="dispatch_date_required"),
-		dict(fieldname="wo_done_by", fieldtype="Link", options="User", label="WO Done By", insert_after="indocool_wo_cb", default="__user"),
-		dict(fieldname="special_instruction", fieldtype="Small Text", label="Basic / Special Instruction", insert_after="wo_done_by"),
+	"Material Request Item": [
+		dict(fieldname="size_specification", fieldtype="Data", label="Size & Specification", insert_after="description"),
+		dict(fieldname="issue_qty", fieldtype="Float", label="Issue Qty", insert_after="qty"),
+		dict(fieldname="date_request", fieldtype="Date", label="Date Request", insert_after="schedule_date"),
+		dict(fieldname="section_head_name", fieldtype="Data", label="Section Head (Name)", insert_after="date_request"),
+		dict(fieldname="warehouse_name", fieldtype="Data", label="Warehouse - Name", insert_after="section_head_name"),
+		dict(fieldname="warehouse_sign", fieldtype="Data", label="Warehouse - Sign", insert_after="warehouse_name"),
+		dict(fieldname="supervisor_name", fieldtype="Data", label="Supervisor - Name", insert_after="warehouse_sign"),
+		dict(fieldname="supervisor_sign", fieldtype="Data", label="Supervisor - Sign", insert_after="supervisor_name"),
+		dict(fieldname="name_transfer_to_bs", fieldtype="Data", label="Name Transfer to BS (Initial)", insert_after="supervisor_sign"),
 	],
 }
+
+
+OLD_WO_FIELDS = ["production_work_order", "indocool_wo_sec", "indocool_wo_cb", "wo_sec_issued", "issued_to_depts", "wo_sec_instr", "wo_sec_purchase", "wo_cb_purchase"]
+
+
+def remove_old_work_order_fields():
+	"""Drop obsolete Work Order custom fields (old section layout and the removed Issued To table)."""
+	for fn in OLD_WO_FIELDS:
+		name = f"Work Order-{fn}"
+		if frappe.db.exists("Custom Field", name):
+			frappe.delete_doc("Custom Field", name, force=1)
 
 
 def remove_project_customisation():
@@ -106,6 +180,7 @@ STYLE = """<style>
 
 def setup_print_formats():
 	_pf("ISC Office Work Order", "Office Work Order", STYLE + """<div class="isc"><h3>ISC WORK ORDER PRODUCTION - BY CUSTOMER SUPPORT</h3>
+<table style="border:0"><tr><td style="border:0;text-align:right"><img src="{{ office_wo_qr(doc.name) }}" style="height:90px" alt="QR"><br><small>Scan to open Office WO {{ doc.name }}</small></td></tr></table>
 <table><tr><td class="lbl">Customer</td><td>{{ doc.customer }}</td><td class="lbl">WO Date</td><td>{{ doc.get_formatted('wo_date') }}</td></tr>
 <tr><td class="lbl">Customer PO</td><td>{{ doc.customer_po_number or 'N/A' }}</td><td class="lbl">WO Done By</td><td>{{ doc.wo_done_by }}</td></tr>
 <tr><td class="lbl">Location</td><td>{{ doc.location }}</td><td class="lbl">Order Description</td><td>{{ doc.order_description }}</td></tr>

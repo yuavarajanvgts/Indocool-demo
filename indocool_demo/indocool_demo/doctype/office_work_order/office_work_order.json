@@ -6,33 +6,42 @@
  "field_order": [
   "job",
   "customer",
+  "customer_number",
   "customer_po_number",
   "location",
   "sales_person",
+  "revision",
   "cb1",
   "wo_date",
   "wo_done_by",
-  "order_description",
+  "sec_orderdesc",
+  "od_supply",
+  "od_fabrication",
+  "cb_od",
+  "od_component",
+  "od_part",
   "sec_equip",
   "equipment",
   "make",
   "model",
-  "cb2",
   "isc_part_number",
   "isc_stock_code",
+  "cb2",
+  "delivery_required",
+  "delivery_limit_date",
   "sec_instr",
   "job_instruction",
+  "sec_special",
   "engineering_instruction",
   "production_instruction",
   "sec_deliv",
-  "delivery_required",
-  "delivery_limit_date",
   "term_of_payment",
-  "cb3",
   "paint_colour",
+  "cb3",
   "final_packaging_type",
   "final_transport_type",
   "delivery_point",
+  "special_note",
   "amended_from"
  ],
  "fields": [
@@ -49,11 +58,18 @@
   {
    "fieldname": "customer",
    "fieldtype": "Link",
-   "label": "Customer",
+   "label": "Customer Name",
    "options": "Customer",
    "fetch_from": "job.customer",
    "read_only": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "customer_number",
+   "fieldtype": "Data",
+   "label": "Customer Number",
+   "fetch_from": "customer.name",
+   "fetch_if_empty": 1
   },
   {
    "fieldname": "customer_po_number",
@@ -72,6 +88,12 @@
    "label": "Sales Person"
   },
   {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision (Rev 0,1,2..)",
+   "default": "0"
+  },
+  {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
   },
@@ -85,21 +107,43 @@
   {
    "fieldname": "wo_done_by",
    "fieldtype": "Link",
-   "label": "WO Done By",
+   "label": "WO Done by",
    "options": "User",
    "default": "__user"
   },
   {
-   "fieldname": "order_description",
-   "fieldtype": "Select",
-   "label": "Order Description",
-   "options": "\nSupply\nFabrication\nComponent\nPart (Seal, Rad Cap, Tube, etc.)",
-   "reqd": 1
+   "fieldname": "sec_orderdesc",
+   "fieldtype": "Section Break",
+   "label": "Order Description"
+  },
+  {
+   "fieldname": "od_supply",
+   "fieldtype": "Check",
+   "label": "Supply"
+  },
+  {
+   "fieldname": "od_fabrication",
+   "fieldtype": "Check",
+   "label": "Fabrication"
+  },
+  {
+   "fieldname": "cb_od",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "od_component",
+   "fieldtype": "Check",
+   "label": "Component (Rad, OC, AC, etc.)"
+  },
+  {
+   "fieldname": "od_part",
+   "fieldtype": "Check",
+   "label": "Part (Seal, Rad Cap, Tube, etc.)"
   },
   {
    "fieldname": "sec_equip",
    "fieldtype": "Section Break",
-   "label": "Equipment"
+   "label": "Equipment / Delivery Required"
   },
   {
    "fieldname": "equipment",
@@ -123,10 +167,6 @@
    "fetch_if_empty": 1
   },
   {
-   "fieldname": "cb2",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "isc_part_number",
    "fieldtype": "Data",
    "label": "ISC Part Number",
@@ -141,29 +181,8 @@
    "fetch_if_empty": 1
   },
   {
-   "fieldname": "sec_instr",
-   "fieldtype": "Section Break",
-   "label": "Instructions"
-  },
-  {
-   "fieldname": "job_instruction",
-   "fieldtype": "Small Text",
-   "label": "Job Instruction"
-  },
-  {
-   "fieldname": "engineering_instruction",
-   "fieldtype": "Small Text",
-   "label": "Engineering Instruction"
-  },
-  {
-   "fieldname": "production_instruction",
-   "fieldtype": "Small Text",
-   "label": "Production Instruction"
-  },
-  {
-   "fieldname": "sec_deliv",
-   "fieldtype": "Section Break",
-   "label": "Delivery & Terms"
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "delivery_required",
@@ -174,8 +193,38 @@
   {
    "fieldname": "delivery_limit_date",
    "fieldtype": "Date",
-   "label": "Delivery Limit Date",
+   "label": "Limit Date (if Limit)",
    "depends_on": "eval:doc.delivery_required=='Limit'"
+  },
+  {
+   "fieldname": "sec_instr",
+   "fieldtype": "Section Break",
+   "label": "Instructions"
+  },
+  {
+   "fieldname": "job_instruction",
+   "fieldtype": "Small Text",
+   "label": "Job Instruction"
+  },
+  {
+   "fieldname": "sec_special",
+   "fieldtype": "Section Break",
+   "label": "Special Instruction"
+  },
+  {
+   "fieldname": "engineering_instruction",
+   "fieldtype": "Small Text",
+   "label": "Engineering"
+  },
+  {
+   "fieldname": "production_instruction",
+   "fieldtype": "Small Text",
+   "label": "Production"
+  },
+  {
+   "fieldname": "sec_deliv",
+   "fieldtype": "Section Break",
+   "label": "Terms, Packaging & Delivery Point"
   },
   {
    "fieldname": "term_of_payment",
@@ -183,13 +232,13 @@
    "label": "Term Of Payment"
   },
   {
-   "fieldname": "cb3",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "paint_colour",
    "fieldtype": "Data",
    "label": "Paint Colour"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "final_packaging_type",
@@ -207,6 +256,13 @@
    "label": "Delivery Point"
   },
   {
+   "fieldname": "special_note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1,
+   "default": "All direct purchased cooler or components must be weighed; net weight and packaged weights given to Engineering. Net and gross weights written on Work Description. Final packaged weight print out stapled to blank sheet in Dispatch Docs."
+  },
+  {
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
@@ -218,7 +274,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-03 18:00:00",
+ "modified": "2026-12-04 17:00:00",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Office Work Order",

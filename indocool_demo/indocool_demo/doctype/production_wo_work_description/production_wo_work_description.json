@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 18:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "job_type",
+  "job",
+  "make",
+  "model",
+  "cooler_description",
+  "cb_1",
+  "date_commenced",
+  "date_completed",
+  "sec_work",
+  "work_carried_out",
+  "sec_completion",
+  "completed_by",
+  "cb_2",
+  "signature",
+  "date_complete"
+ ],
+ "fields": [
+  {
+   "fieldname": "job_type",
+   "fieldtype": "Select",
+   "label": "Job Type",
+   "options": "Service\nFabrication",
+   "reqd": 1,
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "job",
+   "fieldtype": "Link",
+   "label": "Job Number",
+   "options": "Logbook",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "make",
+   "fieldtype": "Data",
+   "label": "Make",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cooler_description",
+   "fieldtype": "Data",
+   "label": "Cooler Description",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_commenced",
+   "fieldtype": "Date",
+   "label": "Date Commenced",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "date_completed",
+   "fieldtype": "Date",
+   "label": "Date Completed",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sec_work",
+   "fieldtype": "Section Break",
+   "label": "Work Carried Out"
+  },
+  {
+   "fieldname": "work_carried_out",
+   "fieldtype": "Text",
+   "label": "Work Carried Out",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sec_completion",
+   "fieldtype": "Section Break",
+   "label": "Completion"
+  },
+  {
+   "fieldname": "completed_by",
+   "fieldtype": "Data",
+   "label": "Completed By",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "signature",
+   "fieldtype": "Signature",
+   "label": "Signature",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "date_complete",
+   "fieldtype": "Date",
+   "label": "Date Complete",
+   "allow_on_submit": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "editable_grid": 0,
+ "links": [],
+ "modified": "2026-12-04 18:00:00",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Production WO Work Description",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

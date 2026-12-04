@@ -6,6 +6,9 @@
  "field_order": [
   "job",
   "customer",
+  "branch_location",
+  "job_description",
+  "attention",
   "item",
   "bom",
   "cb",
@@ -16,6 +19,18 @@
   "sec_pl",
   "pick_list",
   "notes",
+  "sec_signoff",
+  "approval_manager_name",
+  "approval_manager_date",
+  "approval_manager_sign",
+  "cb_so1",
+  "procurement_name",
+  "procurement_date",
+  "procurement_sign",
+  "cb_so2",
+  "inventory_control_name",
+  "inventory_control_date",
+  "inventory_control_sign",
   "amended_from"
  ],
  "fields": [
@@ -35,6 +50,24 @@
    "options": "Customer",
    "fetch_from": "job.customer",
    "read_only": 1
+  },
+  {
+   "fieldname": "branch_location",
+   "fieldtype": "Data",
+   "label": "Branch Location",
+   "default": "Bogor"
+  },
+  {
+   "fieldname": "job_description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "fetch_from": "job.description"
+  },
+  {
+   "fieldname": "attention",
+   "fieldtype": "Data",
+   "label": "Attention",
+   "default": "Procurement"
   },
   {
    "fieldname": "item",
@@ -86,13 +119,71 @@
   {
    "fieldname": "pick_list",
    "fieldtype": "Table",
-   "label": "Pick List",
+   "label": "Pick List (Non Raw Material / Non Stock Item)",
    "options": "Engineering Package Pick Item"
   },
   {
    "fieldname": "notes",
    "fieldtype": "Small Text",
-   "label": "Notes"
+   "label": "Note"
+  },
+  {
+   "fieldname": "sec_signoff",
+   "fieldtype": "Section Break",
+   "label": "Approvals"
+  },
+  {
+   "fieldname": "approval_manager_name",
+   "fieldtype": "Data",
+   "label": "Approval Manager - Name"
+  },
+  {
+   "fieldname": "approval_manager_date",
+   "fieldtype": "Date",
+   "label": "Approval Manager - Date"
+  },
+  {
+   "fieldname": "approval_manager_sign",
+   "fieldtype": "Data",
+   "label": "Approval Manager - Sign"
+  },
+  {
+   "fieldname": "cb_so1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "procurement_name",
+   "fieldtype": "Data",
+   "label": "Procurement - Name"
+  },
+  {
+   "fieldname": "procurement_date",
+   "fieldtype": "Date",
+   "label": "Procurement - Date"
+  },
+  {
+   "fieldname": "procurement_sign",
+   "fieldtype": "Data",
+   "label": "Procurement - Sign"
+  },
+  {
+   "fieldname": "cb_so2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inventory_control_name",
+   "fieldtype": "Data",
+   "label": "Inventory Control - Name"
+  },
+  {
+   "fieldname": "inventory_control_date",
+   "fieldtype": "Date",
+   "label": "Inventory Control - Date"
+  },
+  {
+   "fieldname": "inventory_control_sign",
+   "fieldtype": "Data",
+   "label": "Inventory Control - Sign"
   },
   {
    "fieldname": "amended_from",
@@ -106,7 +197,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-03 18:00:00",
+ "modified": "2026-12-04 10:00:00",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Engineering Package",

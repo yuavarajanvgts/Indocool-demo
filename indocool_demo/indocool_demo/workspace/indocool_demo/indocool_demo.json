@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"SOP 1 - General Manufacturing Job\", \"col\": 12}}, {\"id\": \"p1\", \"type\": \"paragraph\", \"data\": {\"text\": \"Follow the shortcuts top to bottom: Logbook (job number) \\u2192 Office WO \\u2192 Engineering Package \\u2192 Production WO \\u2192 MR \\u2192 Procurement \\u2192 Job Cards \\u2192 Complete Job.\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"1-3 Logbook (Job Number)\", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"4 Office Work Order\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"6 Engineering Package\", \"col\": 4}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"7 Production Work Order\", \"col\": 4}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"10-13 Material Requests\", \"col\": 4}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"14 Stock Entry\", \"col\": 4}}, {\"id\": \"s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"14 Purchase Order\", \"col\": 4}}, {\"id\": \"s7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"15 Job Cards\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Raw Material List\", \"col\": 4}}]",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eSOP 1 - General Manufacturing Job\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"p1\", \"type\": \"paragraph\", \"data\": {\"text\": \"Follow the shortcuts top to bottom: Logbook (job number) \\u2192 Office WO \\u2192 Engineering Package \\u2192 Production WO \\u2192 MR \\u2192 Procurement \\u2192 Job Cards \\u2192 Complete Job.\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Logbook \", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Office Work Order\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Package\", \"col\": 4}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Production Work Order\", \"col\": 4}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Requests\", \"col\": 4}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Entry\", \"col\": 4}}, {\"id\": \"s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"s7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Job Cards\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Raw Material List\", \"col\": 4}}]",
  "creation": "2026-12-03 12:57:10.528061",
  "custom_blocks": [],
  "docstatus": 0,
@@ -14,7 +14,7 @@
  "label": "Indocool Demo",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-12-04 19:00:00.000000",
+ "modified": "2026-12-04 17:34:55.379086",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Indocool Demo",
@@ -27,67 +27,75 @@
  "sequence_id": 58.0,
  "shortcuts": [
   {
-   "label": "1-3 Logbook (Job Number)",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Logbook ",
    "link_to": "Logbook",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "4 Office Work Order",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Office Work Order",
    "link_to": "Office Work Order",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "6 Engineering Package",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Engineering Package",
    "link_to": "Engineering Package",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "7 Production Work Order",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Production Work Order",
    "link_to": "Work Order",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "10-13 Material Requests",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Material Requests",
    "link_to": "Material Request",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "14 Stock Entry",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Stock Entry",
    "link_to": "Stock Entry",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "14 Purchase Order",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Purchase Order",
    "link_to": "Purchase Order",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
-   "label": "15 Job Cards",
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Job Cards",
    "link_to": "Job Card",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "stats_filter": "[]",
+   "type": "DocType"
   },
   {
+   "color": "Grey",
+   "doc_view": "List",
    "label": "Raw Material List",
    "link_to": "Raw Material List",
-   "type": "DocType",
-   "doc_view": "List",
-   "color": "Grey"
+   "type": "DocType"
   }
  ],
  "standard": 1,

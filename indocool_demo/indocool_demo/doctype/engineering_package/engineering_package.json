@@ -130,6 +130,7 @@
   {
    "fieldname": "sec_signoff",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Approvals"
   },
   {

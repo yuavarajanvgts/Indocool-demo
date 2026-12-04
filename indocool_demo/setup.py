@@ -24,10 +24,15 @@ def after_migrate():
 	setup_naming()
 	setup_mr_workflow()
 	setup_print_formats()
-	from indocool_demo.print_formats import install
-	install()
-	make_property_setter("Work Order", None, "default_print_format", "ISC Production Work Order", "Data")
+	seed_letter_head()
 	frappe.db.commit()
+
+
+def seed_letter_head():
+	# seed once; don't overwrite if a real logo was swapped in later via branding.set_logo
+	if not frappe.db.exists("Letter Head", "Indocool"):
+		from indocool_demo import branding
+		branding.setup_letter_head()
 
 
 CUSTOM_FIELDS = {
@@ -164,7 +169,14 @@ def setup_mr_workflow():
 	}).insert(ignore_permissions=True)
 
 
+# Custom (Jinja) print formats don't inherit the letter head automatically the way
+# standard formats do, so inject it explicitly at the top and the footer at the bottom.
+LH_HEADER = '{% if letter_head and not no_letterhead %}<div class="letter-head" style="margin-bottom:10px;">{{ letter_head }}</div>{% endif %}'
+LH_FOOTER = '{% if footer and not no_letterhead %}<div class="letter-head-footer" style="margin-top:14px;">{{ footer }}</div>{% endif %}'
+
+
 def _pf(name, doctype, html):
+	html = LH_HEADER + html + LH_FOOTER
 	if frappe.db.exists("Print Format", name):
 		frappe.db.set_value("Print Format", name, "html", html)
 		return
@@ -212,6 +224,17 @@ def setup_print_formats():
 <table><tr><th>No.</th><th>Stock Code</th><th>Description</th><th>Request</th><th>UOM</th><th>Section WH</th><th>Issue</th><th>Sign</th></tr>
 {% for r in doc.pick_list %}<tr><td>{{ loop.index }}</td><td>{{ r.item_code }}</td><td>{{ r.description }}</td><td>{{ r.qty }}</td><td>{{ r.uom }}</td><td>{{ r.section_warehouse }}</td><td></td><td></td></tr>{% endfor %}</table>
 <br><table><tr><th colspan="3">Drawings</th></tr>{% for d in doc.drawings %}<tr><td>{{ d.drawing_no }}</td><td>{{ d.description }}</td><td>{{ d.drawing_file or '' }}</td></tr>{% endfor %}</table></div>""")
+
+	_pf("ISC Logbook Job Label", "Logbook", STYLE + """<div class="isc"><h3>JOB LOGBOOK LABEL</h3>
+<table><tr><td class="lbl">Job Number</td><td><b style="font-size:20px">{{ doc.job_number }}</b></td><td class="lbl">Date</td><td>{{ doc.get_formatted('log_date') }}</td></tr>
+<tr><td class="lbl">Customer</td><td>{{ doc.customer }}</td><td class="lbl">Status</td><td>{{ doc.job_status }}</td></tr>
+<tr><td class="lbl">Job Type</td><td>{{ doc.job_type }}</td><td class="lbl">Priority</td><td>{{ doc.priority or '' }}</td></tr>
+<tr><td class="lbl">PIC</td><td>{{ doc.pic or '' }}</td><td class="lbl">Location</td><td>{{ doc.isc_location or '' }}</td></tr>
+<tr><td class="sec" colspan="4">Work Description</td></tr><tr><td colspan="4" style="height:40px">{{ doc.description or '' }}</td></tr>
+<tr><td class="lbl">Equipment</td><td>{{ doc.equipment or '' }}</td><td class="lbl">Make / Model</td><td>{{ doc.make or '' }} / {{ doc.model or '' }}</td></tr>
+<tr><td class="lbl">ISC Part No</td><td>{{ doc.isc_part_no or '' }}</td><td class="lbl">Stock Code</td><td>{{ doc.stock_code or '' }}</td></tr></table>
+<div style="text-align:center;margin-top:16px;">{{ code128_barcode(doc.job_number) | safe }}<div style="font-size:9px;color:#666;margin-top:2px;">Scan &rarr; Job No. {{ doc.job_number }}</div></div>
+</div>""")
 
 	_pf("ISC Material Request Sheet", "Material Request", STYLE + """<div class="isc"><h3>MATERIAL REQUEST SHEET</h3>
 <table><tr><td class="lbl">MR No.</td><td><b>{{ doc.name }}</b></td><td class="lbl">Job Number</td><td>{{ doc.job_number }}</td></tr>

@@ -86,10 +86,13 @@ add_to_apps_screen = [
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "indocool_demo.utils.jinja_methods",
-# 	"filters": "indocool_demo.utils.jinja_filters"
-# }
+jinja = {
+	"methods": [
+		"indocool_demo.api.office_wo_qr",
+		"indocool_demo.isc_barcode.upca_barcode",
+		"indocool_demo.isc_barcode.code128_barcode",
+	],
+}
 
 # Installation
 # ------------
@@ -283,15 +286,13 @@ add_to_apps_screen = [
 after_install = "indocool_demo.setup.after_install"
 after_migrate = "indocool_demo.setup.after_migrate"
 
-
-jinja = {"methods": ["indocool_demo.api.office_wo_qr"]}
-
 # ISC fields on the standard Work Order
 doctype_js = {"Work Order": "public/js/work_order.js"}
 
 
 # Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)
 fixtures = [
+	{"dt": "Letter Head", "filters": [["name", "=", "Indocool"]]},
 	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", [

@@ -45,7 +45,6 @@ class EngineeringPackage(Document):
 		mr.material_request_type = "Material Transfer"
 		mr.company = company
 		mr.job_number = self.job
-		mr.mr_reason = "Stock Transfer"
 		mr.transaction_date = frappe.utils.today()
 		mr.schedule_date = frappe.utils.today()
 		for r in short:

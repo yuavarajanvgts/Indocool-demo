@@ -35,6 +35,41 @@ def complete_job(job):
 
 
 @frappe.whitelist()
+def mr_items_for_job(job):
+	"""Items to pre-fill a Material Request from a job.
+
+	Preference order:
+	1. The job's Engineering Package pick list (submitted first), which is the agreed list of
+	   components for the job.
+	2. Fallback: explode the default active BOM of the job's finished item (Logbook stock code).
+	Returns a list of {item_code, qty, uom, warehouse} dicts.
+	"""
+	rows = []
+	ep = frappe.get_all("Engineering Package", {"job": job}, ["name"],
+		order_by="docstatus desc, modified desc", limit=1)
+	if ep:
+		epd = frappe.get_doc("Engineering Package", ep[0].name)
+		for p in epd.pick_list:
+			if p.item_code:
+				rows.append({"item_code": p.item_code, "qty": p.qty or 1, "uom": p.uom,
+					"warehouse": p.section_warehouse})
+		if rows:
+			return rows
+
+	stock_code = frappe.db.get_value("Logbook", job, "stock_code")
+	if not stock_code:
+		return rows
+	bom = (frappe.db.get_value("BOM", {"item": stock_code, "is_active": 1, "is_default": 1}, "name")
+		or frappe.db.get_value("BOM", {"item": stock_code, "is_active": 1}, "name"))
+	if not bom:
+		return rows
+	for it in frappe.get_doc("BOM", bom).items:
+		rows.append({"item_code": it.item_code, "qty": it.qty or 1, "uom": it.uom,
+			"warehouse": it.source_warehouse})
+	return rows
+
+
+@frappe.whitelist()
 def office_wo_qr(name):
 	"""QR code (SVG data URI, via Frappe's built-in get_qr_code) that opens the Office Work Order
 	in the 'ISC Office Work Order' print format."""

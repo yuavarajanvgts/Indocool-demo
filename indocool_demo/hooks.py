@@ -287,7 +287,7 @@ after_install = "indocool_demo.setup.after_install"
 after_migrate = "indocool_demo.setup.after_migrate"
 
 # ISC fields on the standard Work Order
-doctype_js = {"Work Order": "public/js/work_order.js"}
+doctype_js = {"Work Order": "public/js/work_order.js", "Material Request": "public/js/material_request.js"}
 
 
 # Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)

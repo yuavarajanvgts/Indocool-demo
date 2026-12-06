@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_main",
   "job_number",
   "log_date",
   "customer",
@@ -24,7 +25,6 @@
   "est_dispatch_days",
   "cb_sched",
   "finish_date",
-  "packaging_type",
   "sec",
   "equipment",
   "make",
@@ -34,6 +34,11 @@
   "stock_code"
  ],
  "fields": [
+  {
+   "fieldname": "tab_main",
+   "fieldtype": "Tab Break",
+   "label": "Job Details"
+  },
   {
    "fieldname": "job_number",
    "fieldtype": "Data",
@@ -103,8 +108,8 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "ISC Location / Area",
-   "options": "Location",
-   "link_filters": "[[\"Location\",\"parent_location\",\"=\",\"Indocool\"]]"
+   "link_filters": "[[\"Location\",\"parent_location\",\"=\",\"Indocool\"]]",
+   "options": "Location"
   },
   {
    "fieldname": "requested_by",
@@ -138,7 +143,7 @@
   },
   {
    "fieldname": "sec_sched",
-   "fieldtype": "Section Break",
+   "fieldtype": "Tab Break",
    "label": "Scheduling & Dispatch"
   },
   {
@@ -161,14 +166,8 @@
    "label": "Date Finished"
   },
   {
-   "fieldname": "packaging_type",
-   "fieldtype": "Select",
-   "label": "Packaging Type",
-   "options": "\nBottom Pallet Only\nBottom Pallet With Top Only\nHeavy Duty Full Timber Crate\nLight Duty Full Timber Crate\nExisting Steel Crate\nCardboard Wrapped\nNo Packaging\nExisting Transport Cradle\nPlastic Wrap\nBottom Pallet + Plastic Wrap\nPlastic Wrap + Plywood Box\nBox + Plastic Wrap\nBox Pallet\nIBC\nDrum\nPail\nCardboard Box\nExisting Box\nFull Crate\nFull Timber Crate\nExisting Timber Crate\nPlywood Box\nSteel Crate\nTransport Cradle\nSteel Cover\nSteel Box"
-  },
-  {
    "fieldname": "sec",
-   "fieldtype": "Section Break",
+   "fieldtype": "Tab Break",
    "label": "Equipment"
   },
   {
@@ -204,7 +203,7 @@
  ],
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 11:15:00.000000",
+ "modified": "2026-12-04 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Logbook",

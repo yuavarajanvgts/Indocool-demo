@@ -36,52 +36,20 @@ def seed_letter_head():
 
 
 CUSTOM_FIELDS = {
-	"Work Order": [  # the ISC "Work Order - By Production" form, as a tab of ERPNext's own Work Order
-		dict(fieldname='isc_wo_tab', fieldtype='Tab Break', insert_after='required_items', label='ISC Work Order'),
-		dict(fieldname='isc_sec_details', fieldtype='Section Break', insert_after='isc_wo_tab', label='Work Order Details'),
-		dict(fieldname='wo_date', fieldtype='Date', insert_after='isc_sec_details', label='Work Order Date', reqd=1, default='Today'),
-		dict(fieldname='wo_done_by', fieldtype='Link', insert_after='wo_date', label='Work Order Done By', options='User', default='__user'),
-		dict(fieldname='job_number', fieldtype='Link', insert_after='wo_done_by', label='Job Number / Stock Code No.', options='Logbook', reqd=1, in_standard_filter=1),
-		dict(fieldname='wo_customer', fieldtype='Link', insert_after='job_number', label='Customer', options='Customer', fetch_from='job_number.customer', fetch_if_empty=1),
-		dict(fieldname='dispatch_date_required', fieldtype='Date', insert_after='wo_customer', label='Dispatch Date Required'),
-		dict(fieldname='wo_item_description', fieldtype='Data', insert_after='dispatch_date_required', label='Item Description', fetch_from='job_number.description', fetch_if_empty=1),
-		dict(fieldname='wo_equipment', fieldtype='Data', insert_after='wo_item_description', label='Equipment', fetch_from='job_number.equipment', fetch_if_empty=1),
-		dict(fieldname='wo_make', fieldtype='Data', insert_after='wo_equipment', label='Make', fetch_from='job_number.make', fetch_if_empty=1),
-		dict(fieldname='wo_model', fieldtype='Data', insert_after='wo_make', label='Model', fetch_from='job_number.model', fetch_if_empty=1),
-		dict(fieldname='isc_part_number', fieldtype='Data', insert_after='wo_model', label='ISC Part Number / Stock Code'),
-		dict(fieldname='isc_cb1', fieldtype='Column Break', insert_after='isc_part_number'),
-		dict(fieldname='wo_revision', fieldtype='Int', insert_after='isc_cb1', label='Rev (Fill in: 0,1,2, etc)', default='0'),
-		dict(fieldname='wo_sales_person', fieldtype='Data', insert_after='wo_revision', label='Sales Person', fetch_from='office_work_order.sales_person', fetch_if_empty=1),
-		dict(fieldname='cust_contact_name', fieldtype='Data', insert_after='wo_sales_person', label='Cust Contact Name'),
-		dict(fieldname='isc_sec_reason', fieldtype='Section Break', insert_after='cust_contact_name', label='Reason for Release Work Order'),
-		dict(fieldname='reason_for_release', fieldtype='Small Text', insert_after='isc_sec_reason', label='Reason for Release Work Order', default='WO FROM CUSTOMER SUPPORT'),
-		dict(fieldname='isc_sec_basic', fieldtype='Section Break', insert_after='reason_for_release', label='Basic Instructions'),
-		dict(fieldname='basic_instruction', fieldtype='Text', insert_after='isc_sec_basic', label='Basic Instructions'),
-		dict(fieldname='isc_sec_special', fieldtype='Section Break', insert_after='basic_instruction', label='Special Instruction'),
+	"Work Order": [  # Streamlined: just link the ISC job + carry the one special instruction onto ERPNext's Work Order
+		# Job Number sits at the very top (above Item to Manufacture): the user selects it first, and it drives the production item
+		dict(fieldname='job_number', fieldtype='Link', insert_after='naming_series', label='Job Number', options='Logbook', reqd=1, in_standard_filter=1),
+		# Office Work Order in the second column of the top section (under Allow Alternative Item)
+		dict(fieldname='office_work_order', fieldtype='Link', insert_after='allow_alternative_item', label='Office Work Order', options='Office Work Order'),
+		dict(fieldname='isc_sec_special', fieldtype='Section Break', insert_after='office_work_order', label='Special Instruction'),
 		dict(fieldname='special_instruction', fieldtype='Text', insert_after='isc_sec_special', label='Special Instruction'),
-		dict(fieldname='isc_sec_purchase', fieldtype='Section Break', insert_after='special_instruction', label='Paint, Purchasing & Packaging'),
-		dict(fieldname='wo_paint_colour', fieldtype='Data', insert_after='isc_sec_purchase', label='Paint Colour', default='N/A', fetch_from='office_work_order.paint_colour', fetch_if_empty=1),
-		dict(fieldname='direct_purchase_from', fieldtype='Data', insert_after='wo_paint_colour', label='Direct Purchase from', default='N/A'),
-		dict(fieldname='po_out_to_suppliers', fieldtype='Data', insert_after='direct_purchase_from', label='Purchase Order # out to suppliers', default='N/A'),
-		dict(fieldname='purchased_goods_expected_date', fieldtype='Date', insert_after='po_out_to_suppliers', label='Purchased Goods expected Date'),
-		dict(fieldname='wo_final_packaging', fieldtype='Data', insert_after='purchased_goods_expected_date', label='Final Packaging Type suit Transport', default='N/A', fetch_from='office_work_order.final_packaging_type', fetch_if_empty=1),
-		dict(fieldname='wo_final_transport', fieldtype='Data', insert_after='wo_final_packaging', label='Final Transport Type', default='N/A', fetch_from='office_work_order.final_transport_type', fetch_if_empty=1),
-		dict(fieldname='isc_cb2', fieldtype='Column Break', insert_after='wo_final_transport'),
-		dict(fieldname='availability_required', fieldtype='Select', insert_after='isc_cb2', label='Availability Required', options='\\nUrgent - Work Through\\nSame Day\\nNext Day\\nLimit\\nNo Limit'),
-		dict(fieldname='availability_limit_date', fieldtype='Date', insert_after='availability_required', label='Limit Date', depends_on="eval:doc.availability_required=='Limit'"),
-		dict(fieldname='isc_sec_note', fieldtype='Section Break', insert_after='availability_limit_date', label='Note'),
-		dict(fieldname='wo_note', fieldtype='Small Text', insert_after='isc_sec_note', label='Note', read_only=1, default='All Direct purchase cooler or components must be weighed, net weight and packaged weights given to Engineering also. Net and gross weights written on Work Description. Final packaged weight print out stapled to Blank sheet in Dispatch Docs.'),
-		dict(fieldname='isc_sec_workdesc', fieldtype='Section Break', insert_after='wo_note', label='Work Description'),
-		dict(fieldname='work_descriptions', fieldtype='Table', insert_after='isc_sec_workdesc', label='Work Description', options='Production WO Work Description', allow_on_submit=1),
-		dict(fieldname='isc_sec_links', fieldtype='Section Break', insert_after='work_descriptions', label='Links', collapsible=1),
-		dict(fieldname='office_work_order', fieldtype='Link', insert_after='isc_sec_links', label='Office Work Order', options='Office Work Order'),
 	],
 	"Material Request": [
-		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="JN (Job Number)", insert_after="naming_series", reqd=0, in_standard_filter=1),
-		dict(fieldname="mr_reason", fieldtype="Select", label="MR Purpose", insert_after="job_number",
-			options="\nStock Transfer\nStock Outbound\nProcurement", in_standard_filter=1),
-		dict(fieldname="section_head", fieldtype="Link", options="User", label="Section Head", insert_after="mr_reason", default="__user"),
-		dict(fieldname="mr_sheet_sec", fieldtype="Section Break", label="Material Request Sheet", insert_after="section_head", hidden=1),
+		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job Number", insert_after="naming_series", reqd=0, in_standard_filter=1),
+		dict(fieldname="section_head", fieldtype="Link", options="User", label="Section Head", insert_after="job_number", default="__user"),
+		# Hidden "Material Request Sheet" section (print support). Placed AFTER the standard first-section
+		# fields so the hidden section doesn't swallow Purpose / Company / Transaction Date / Required By / Price List.
+		dict(fieldname="mr_sheet_sec", fieldtype="Section Break", label="Material Request Sheet", insert_after="buying_price_list", hidden=1),
 		dict(fieldname="mr_customer", fieldtype="Link", options="Customer", label="Customer", insert_after="mr_sheet_sec", fetch_from="job_number.customer"),
 		dict(fieldname="mr_description", fieldtype="Data", label="Description", insert_after="mr_customer"),
 		dict(fieldname="mr_department", fieldtype="Select", label="Department", insert_after="mr_description",
@@ -89,39 +57,45 @@ CUSTOM_FIELDS = {
 		dict(fieldname="mr_cb", fieldtype="Column Break", insert_after="mr_department"),
 		dict(fieldname="mr_branch_location", fieldtype="Data", label="Indocool Branch Location", insert_after="mr_cb", default="Bogor"),
 		dict(fieldname="mr_allocation", fieldtype="Select", label="Allocation", insert_after="mr_branch_location", options="JN\nSTOCK", default="JN"),
-		dict(fieldname="mr_signoff_sec", fieldtype="Section Break", label="Approvals", insert_after="mr_allocation", collapsible=1, hidden=1),
-		dict(fieldname="mr_approval_name", fieldtype="Data", label="Approval Manager - Name", insert_after="mr_signoff_sec"),
-		dict(fieldname="mr_approval_date", fieldtype="Date", label="Approval Manager - Date", insert_after="mr_approval_name"),
-		dict(fieldname="mr_so_cb1", fieldtype="Column Break", insert_after="mr_approval_date"),
-		dict(fieldname="mr_procurement_name", fieldtype="Data", label="Procurement - Name", insert_after="mr_so_cb1"),
-		dict(fieldname="mr_procurement_date", fieldtype="Date", label="Procurement - Date", insert_after="mr_procurement_name"),
-		dict(fieldname="mr_so_cb2", fieldtype="Column Break", insert_after="mr_procurement_date"),
-		dict(fieldname="mr_inventory_name", fieldtype="Data", label="Inventory Control - Name", insert_after="mr_so_cb2"),
-		dict(fieldname="mr_inventory_date", fieldtype="Date", label="Inventory Control - Date", insert_after="mr_inventory_name"),
-	],
-	"Material Request Item": [
-		dict(fieldname="size_specification", fieldtype="Data", label="Size & Specification", insert_after="description"),
-		dict(fieldname="issue_qty", fieldtype="Float", label="Issue Qty", insert_after="qty"),
-		dict(fieldname="date_request", fieldtype="Date", label="Date Request", insert_after="schedule_date"),
-		dict(fieldname="section_head_name", fieldtype="Data", label="Section Head (Name)", insert_after="date_request"),
-		dict(fieldname="warehouse_name", fieldtype="Data", label="Warehouse - Name", insert_after="section_head_name"),
-		dict(fieldname="warehouse_sign", fieldtype="Data", label="Warehouse - Sign", insert_after="warehouse_name"),
-		dict(fieldname="supervisor_name", fieldtype="Data", label="Supervisor - Name", insert_after="warehouse_sign"),
-		dict(fieldname="supervisor_sign", fieldtype="Data", label="Supervisor - Sign", insert_after="supervisor_name"),
-		dict(fieldname="name_transfer_to_bs", fieldtype="Data", label="Name Transfer to BS (Initial)", insert_after="supervisor_sign"),
 	],
 }
 
 
-OLD_WO_FIELDS = ["production_work_order", "indocool_wo_sec", "indocool_wo_cb", "wo_sec_issued", "issued_to_depts", "wo_sec_instr", "wo_sec_purchase", "wo_cb_purchase"]
+# Obsolete / streamlined-away custom fields to drop on every migrate so every site
+# (including colleagues' after a pull) is pruned to the lean field set. Fixture sync
+# never deletes removed entries, so the cleanup must be explicit here.
+REMOVED_FIELDS = {
+	"Work Order": [
+		# old section layout / removed Issued To table / dropped ISC Work Order section wrapper
+		"production_work_order", "indocool_wo_sec", "indocool_wo_cb", "wo_sec_issued", "issued_to_depts",
+		"wo_sec_instr", "wo_sec_purchase", "wo_cb_purchase", "isc_wo_tab",
+		# streamlined away (data now lives on Logbook / Office Work Order)
+		"isc_sec_details", "wo_date", "wo_done_by", "wo_customer", "dispatch_date_required", "wo_item_description",
+		"wo_equipment", "wo_make", "wo_model", "isc_part_number", "isc_cb1", "wo_revision", "wo_sales_person",
+		"cust_contact_name", "isc_sec_reason", "reason_for_release", "isc_sec_basic", "basic_instruction",
+		"isc_sec_purchase", "wo_paint_colour", "direct_purchase_from", "po_out_to_suppliers",
+		"purchased_goods_expected_date", "wo_final_packaging", "wo_final_transport", "isc_cb2",
+		"availability_required", "availability_limit_date", "isc_sec_note", "wo_note", "isc_sec_workdesc",
+		"work_descriptions", "isc_sec_links",
+	],
+	"Material Request": [
+		"mr_signoff_sec", "mr_approval_name", "mr_approval_date", "mr_so_cb1", "mr_procurement_name",
+		"mr_procurement_date", "mr_so_cb2", "mr_inventory_name", "mr_inventory_date", "mr_reason",
+	],
+	"Material Request Item": [
+		"size_specification", "issue_qty", "date_request", "section_head_name", "warehouse_name",
+		"warehouse_sign", "supervisor_name", "supervisor_sign", "name_transfer_to_bs",
+	],
+}
 
 
 def remove_old_work_order_fields():
-	"""Drop obsolete Work Order custom fields (old section layout and the removed Issued To table)."""
-	for fn in OLD_WO_FIELDS:
-		name = f"Work Order-{fn}"
-		if frappe.db.exists("Custom Field", name):
-			frappe.delete_doc("Custom Field", name, force=1)
+	"""Drop obsolete / streamlined-away custom fields so every site matches the lean field set."""
+	for dt, fields in REMOVED_FIELDS.items():
+		for fn in fields:
+			name = f"{dt}-{fn}"
+			if frappe.db.exists("Custom Field", name):
+				frappe.delete_doc("Custom Field", name, force=1)
 
 
 def remove_project_customisation():
@@ -185,45 +159,112 @@ def _pf(name, doctype, html):
 
 
 STYLE = """<style>
-.isc{font-family:Arial;font-size:11px}.isc table{width:100%;border-collapse:collapse}
-.isc td,.isc th{border:1px solid #000;padding:4px 6px;vertical-align:top}.isc h3{text-align:center;border:2px solid #000;margin:0;padding:6px}
-.isc .lbl{width:18%;font-weight:600}.isc .sec{background:#eee;font-weight:700}</style>"""
+.isc{font-family:Arial;font-size:10.5px}.isc table{width:100%;border-collapse:collapse;margin-bottom:4px}
+.isc td,.isc th{border:1px solid #000;padding:3px 5px;vertical-align:top}.isc h3{text-align:center;border:2px solid #000;margin:0 0 4px;padding:6px}
+.isc .lbl{width:34%;font-weight:600}.isc .sec{background:#eee;font-weight:700}.isc .c{text-align:center}
+.isc .ft{font-size:9px;font-style:italic;border:0;padding-top:6px;color:#333}.isc small{color:#555}
+.isc .bc{text-align:center;margin-top:10px}.isc .bc small{display:block;font-size:9px;color:#666;margin-top:2px}</style>"""
+
+# Reusable Jinja checkbox + footer note
+CHK = "{% macro chk(v) %}{{ '&#9745;' if v else '&#9744;' }}{% endmacro %}"
+NOTE = ('<div class="ft">Note: All direct-purchased coolers or components must be weighed; net &amp; packaged '
+	'weights given to Engineering. Net and gross weights written on Work Description. Final packaged weight '
+	'print-out stapled to the Blank sheet in Dispatch Docs.</div>')
 
 
 def setup_print_formats():
-	_pf("ISC Office Work Order", "Office Work Order", STYLE + """<div class="isc"><h3>ISC WORK ORDER PRODUCTION - BY CUSTOMER SUPPORT</h3>
-<table style="border:0"><tr><td style="border:0;text-align:right"><img src="{{ office_wo_qr(doc.name) }}" style="height:90px" alt="QR"><br><small>Scan to open Office WO {{ doc.name }}</small></td></tr></table>
-<table><tr><td class="lbl">Customer</td><td>{{ doc.customer }}</td><td class="lbl">WO Date</td><td>{{ doc.get_formatted('wo_date') }}</td></tr>
-<tr><td class="lbl">Customer PO</td><td>{{ doc.customer_po_number or 'N/A' }}</td><td class="lbl">WO Done By</td><td>{{ doc.wo_done_by }}</td></tr>
-<tr><td class="lbl">Location</td><td>{{ doc.location }}</td><td class="lbl">Order Description</td><td>{{ doc.order_description }}</td></tr>
-<tr><td class="lbl">Job Number</td><td><b style="font-size:16px">{{ doc.job }}</b></td><td class="lbl">Delivery Required</td><td>{{ doc.delivery_required }} {{ doc.delivery_limit_date or '' }}</td></tr>
-<tr><td class="lbl">Equipment</td><td>{{ doc.equipment }}</td><td class="lbl">Make / Model</td><td>{{ doc.make }} / {{ doc.model }}</td></tr>
-<tr><td class="lbl">ISC Part Number</td><td>{{ doc.isc_part_number }}</td><td class="lbl">ISC Stock Code</td><td>{{ doc.isc_stock_code }}</td></tr>
-<tr><td class="sec" colspan="4">Job Instruction</td></tr><tr><td colspan="4" style="height:60px">{{ doc.job_instruction or '' }}</td></tr>
-<tr><td class="sec" colspan="4">Special Instruction</td></tr>
-<tr><td class="lbl">Engineering</td><td colspan="3">{{ doc.engineering_instruction or '' }}</td></tr>
-<tr><td class="lbl">Production</td><td colspan="3">{{ doc.production_instruction or '' }}</td></tr>
-<tr><td class="lbl">Term of Payment</td><td>{{ doc.term_of_payment or 'N/A' }}</td><td class="lbl">Paint Colour</td><td>{{ doc.paint_colour or '' }}</td></tr>
-<tr><td class="lbl">Final Packaging</td><td>{{ doc.final_packaging_type or '' }}</td><td class="lbl">Transport / Delivery Pt</td><td>{{ doc.final_transport_type or 'N/A' }} / {{ doc.delivery_point or 'N/A' }}</td></tr></table>
-</div>""")
+	# --- Office Work Order (by Customer Support): detail pulled from the linked Job (Logbook) ---
+	_pf("ISC Office Work Order", "Office Work Order", STYLE + CHK + """
+{% set lb = frappe.db.get_value("Logbook", doc.job, ["customer","equipment","make","model","isc_part_no","stock_code"], as_dict=True) or {} %}
+<div class="isc"><h3>ISC WORK ORDER PRODUCTION - BY CUSTOMER SUPPORT (Rev {{ doc.revision or 0 }})</h3>
+<table style="border:0"><tr>
+<td style="border:0;width:56%;vertical-align:top;padding:0 4px 0 0"><table>
+<tr><td class="lbl">Customer Name</td><td>{{ doc.customer or lb.customer or '' }}</td></tr>
+<tr><td class="lbl">Customer Number</td><td>{{ doc.customer_number or '' }}</td></tr>
+<tr><td class="lbl">Customer PO Number</td><td>{{ doc.customer_po_number or 'N/A' }}</td></tr>
+<tr><td class="lbl">Location</td><td>{{ doc.location or '' }}</td></tr>
+<tr><td class="lbl">Sales Person</td><td>{{ doc.sales_person or 'N/A' }}</td></tr>
+<tr><td class="lbl">Job Number</td><td><b style="font-size:15px">{{ doc.job or '' }}</b></td></tr>
+<tr><td class="lbl">Order Description</td><td>{{ chk(doc.od_supply) }} Supply &nbsp;&nbsp; {{ chk(doc.od_fabrication) }} Fabrication<br>{{ chk(doc.od_component) }} Component (Rad, OC, AC) &nbsp;&nbsp; {{ chk(doc.od_part) }} Part (Seal, Rad Cap, Tube)</td></tr>
+<tr><td class="lbl">Equipment</td><td>{{ lb.equipment or '' }}</td></tr>
+<tr><td class="lbl">Make</td><td>{{ lb.make or '' }}</td></tr>
+<tr><td class="lbl">Model</td><td>{{ lb.model or '' }}</td></tr>
+<tr><td class="lbl">ISC Part Number</td><td>{{ lb.isc_part_no or '' }}</td></tr>
+<tr><td class="lbl">ISC Stock Code</td><td>{{ lb.stock_code or '' }}</td></tr>
+</table></td>
+<td style="border:0;width:44%;vertical-align:top"><table>
+<tr><td class="lbl">WO Date</td><td>{{ doc.get_formatted('wo_date') if doc.wo_date else '' }}</td></tr>
+<tr><td class="lbl">WO Done By</td><td>{{ doc.wo_done_by or '' }}</td></tr></table>
+<table><tr class="sec c"><td>Issued To</td><td>Name</td><td>Initial</td><td>Date Completed</td></tr>
+{% for r in ['C/S','Admin','Production','Engineering','Finance'] %}<tr><td>{{ r }}</td><td></td><td></td><td></td></tr>{% endfor %}</table>
+<table><tr class="sec"><td colspan="2">Delivery Required</td></tr>
+<tr><td>{{ chk(doc.delivery_required=='Same Day') }} Same Day</td><td>{{ chk(doc.delivery_required=='Next Day') }} Next Day</td></tr>
+<tr><td>{{ chk(doc.delivery_required=='Limit') }} Limit {{ doc.get_formatted('delivery_limit_date') if doc.delivery_limit_date else '' }}</td><td>{{ chk(doc.delivery_required=='No Limit') }} No Limit</td></tr></table>
+</td></tr></table>
+<table><tr class="sec"><td>Job Instruction</td></tr><tr><td style="height:70px">{{ doc.job_instruction or '' }}</td></tr></table>
+<table><tr class="sec"><td colspan="2">Special Instruction</td></tr>
+<tr><td class="lbl">Engineering</td><td>{{ doc.engineering_instruction or '' }}</td></tr>
+<tr><td class="lbl">Production</td><td>{{ doc.production_instruction or '' }}</td></tr></table>
+<table><tr><td class="lbl">Term of Payment</td><td>{{ doc.term_of_payment or 'N/A' }}</td></tr>
+<tr><td class="lbl">Paint Colour</td><td>{{ doc.paint_colour or '' }}</td></tr>
+<tr><td class="lbl">Final Packaging Type</td><td>{{ doc.final_packaging_type or '' }}</td></tr>
+<tr><td class="lbl">Final Transport Type</td><td>{{ doc.final_transport_type or 'N/A' }}</td></tr>
+<tr><td class="lbl">Delivery Point</td><td>{{ doc.delivery_point or 'N/A' }}</td></tr></table>
+""" + NOTE + "</div>")
 
-	_pf("ISC Production Work Order", "Work Order", STYLE + """<div class="isc"><h3>ISC WORK ORDER - BY PRODUCTION</h3>
-<table><tr><td class="lbl">Work Order Date</td><td>{{ doc.get_formatted('creation') }}</td><td class="lbl">Work Order Done By</td><td>{{ doc.wo_done_by }}</td></tr>
-<tr><td class="lbl">Job Number</td><td><b style="font-size:16px">{{ doc.job_number }}</b></td><td class="lbl">Dispatch Date Required</td><td>{{ doc.dispatch_date_required or '' }}</td></tr>
-<tr><td class="lbl">Item</td><td>{{ doc.production_item }} - {{ doc.item_name }}</td><td class="lbl">Qty</td><td>{{ doc.qty }}</td></tr>
-<tr><td class="lbl">Reason for Release</td><td colspan="3">WO FROM CUSTOMER SUPPORT {{ doc.office_work_order or '' }}</td></tr>
-<tr><td class="sec" colspan="4">Basic / Special Instruction</td></tr><tr><td colspan="4" style="height:60px">{{ doc.special_instruction or '' }}</td></tr></table>
-<br><table><tr><th colspan="4">Operations / Workstations</th></tr><tr><th>Operation</th><th>Workstation</th><th>Time (min)</th><th>Date Completed</th></tr>
+	# --- Production Work Order (standard Work Order): detail pulled from Logbook + the linked Office WO ---
+	_pf("ISC Production Work Order", "Work Order", STYLE + CHK + """
+{% set lb = frappe.db.get_value("Logbook", doc.job_number, ["customer","equipment","make","model","isc_part_no","stock_code","description","priority"], as_dict=True) or {} %}
+{% set owo = (frappe.db.get_value("Office Work Order", doc.office_work_order, ["paint_colour","final_packaging_type","final_transport_type","sales_person","delivery_required","delivery_limit_date","wo_done_by"], as_dict=True) or {}) if doc.office_work_order else {} %}
+<div class="isc"><h3>ISC WORK ORDER - BY PRODUCTION</h3>
+<table style="border:0"><tr>
+<td style="border:0;width:56%;vertical-align:top;padding:0 4px 0 0"><table>
+<tr><td class="lbl">Work Order Date</td><td>{{ doc.get_formatted('creation') }}</td></tr>
+<tr><td class="lbl">Work Order Done By</td><td>{{ owo.wo_done_by or doc.owner }}</td></tr>
+<tr><td class="lbl">Job Number / Stock Code No.</td><td><b style="font-size:15px">{{ doc.job_number or '' }}</b></td></tr>
+<tr><td class="lbl">Customer</td><td>{{ lb.customer or '' }}</td></tr>
+<tr><td class="lbl">Dispatch Date Required</td><td>{{ owo.delivery_limit_date or '' }}</td></tr>
+<tr><td class="lbl">Item Description</td><td>{{ doc.item_name or lb.description or '' }}</td></tr>
+<tr><td class="lbl">Equipment</td><td>{{ lb.equipment or '' }}</td></tr>
+<tr><td class="lbl">Make</td><td>{{ lb.make or '' }}</td></tr>
+<tr><td class="lbl">Model</td><td>{{ lb.model or '' }}</td></tr>
+<tr><td class="lbl">ISC Part Number / Stock Code</td><td>{{ lb.isc_part_no or '' }}{% if lb.stock_code %} / {{ lb.stock_code }}{% endif %}</td></tr>
+</table></td>
+<td style="border:0;width:44%;vertical-align:top"><table>
+<tr><td class="lbl">Sales Person</td><td>{{ owo.sales_person or '-' }}</td></tr>
+<tr><td class="lbl">Cust Contact Name</td><td>-</td></tr></table>
+<table><tr class="sec c"><td>Issued To</td><td>Name</td><td>Init.</td><td>Date Distrib.</td><td>Date Compl.</td></tr>
+{% for r in ['PPC','Fabrication','Assembly','Service','Packaging','Procurement','Logistics','Inventory','Warehouse','Coolant'] %}<tr><td>{{ r }}</td><td></td><td></td><td></td><td></td></tr>{% endfor %}</table>
+</td></tr></table>
+<table><tr class="sec"><td>Reason for Release Work Order</td></tr><tr><td style="height:28px">WO FROM CUSTOMER SUPPORT {{ doc.office_work_order or '' }}</td></tr></table>
+<table><tr class="sec"><td>Basic / Special Instruction</td></tr><tr><td style="height:55px">{{ doc.special_instruction or '' }}</td></tr></table>
+<table><tr class="sec"><th colspan="4">Work Description / Operations</th></tr><tr class="sec"><th>Operation</th><th>Workstation</th><th>Time (min)</th><th>Date Completed</th></tr>
 {% for o in doc.operations %}<tr><td>{{ o.operation }}</td><td>{{ o.workstation }}</td><td>{{ o.time_in_mins }}</td><td></td></tr>{% endfor %}</table>
-<br><table><tr><th colspan="4">Required Material</th></tr><tr><th>Stock Code</th><th>Description</th><th>Qty</th><th>Source Warehouse</th></tr>
-{% for i in doc.required_items %}<tr><td>{{ i.item_code }}</td><td>{{ i.item_name }}</td><td>{{ i.required_qty }}</td><td>{{ i.source_warehouse }}</td></tr>{% endfor %}</table></div>""")
+<table><tr class="sec"><th colspan="4">Required Material</th></tr><tr class="sec"><th>Stock Code</th><th>Description</th><th>Qty</th><th>Source Warehouse</th></tr>
+{% for i in doc.required_items %}<tr><td>{{ i.item_code }}</td><td>{{ i.item_name }}</td><td>{{ i.required_qty }}</td><td>{{ i.source_warehouse or '' }}</td></tr>{% endfor %}</table>
+<table style="border:0"><tr>
+<td style="border:0;width:56%;vertical-align:top;padding:0 4px 0 0"><table>
+<tr><td class="lbl">Paint Colour</td><td>{{ owo.paint_colour or 'N/A' }}</td></tr>
+<tr><td class="lbl">Final Packaging Type</td><td>{{ owo.final_packaging_type or 'N/A' }}</td></tr>
+<tr><td class="lbl">Final Transport Type</td><td>{{ owo.final_transport_type or 'N/A' }}</td></tr></table></td>
+<td style="border:0;width:44%;vertical-align:top"><table>
+<tr class="sec c"><td colspan="2">Availability Required</td></tr>
+<tr><td>{{ chk(lb.priority in ['Urgent','P1']) }} Urgent - Work Through</td><td></td></tr>
+<tr><td>{{ chk(owo.delivery_required=='Same Day') }} Same Day</td><td></td></tr>
+<tr><td>{{ chk(owo.delivery_required=='Next Day') }} Next Day</td><td></td></tr>
+<tr><td>{{ chk(owo.delivery_required=='Limit') }} Limit</td><td>{{ owo.delivery_limit_date or '' }}</td></tr>
+<tr><td>{{ chk(owo.delivery_required=='No Limit') }} No Limit</td><td></td></tr></table></td>
+</tr></table>
+""" + NOTE + "</div>")
 
+	# --- Engineering Package pick list (with job-number barcode) ---
 	_pf("ISC Pick List", "Engineering Package", STYLE + """<div class="isc"><h3>PICK LIST - NON RAW MATERIAL / NON STOCK ITEM</h3>
 <table><tr><td class="lbl">Job Number</td><td>{{ doc.job }}</td><td class="lbl">Customer</td><td>{{ doc.customer }}</td></tr>
-<tr><td class="lbl">Finished Item</td><td>{{ doc.item }}</td><td class="lbl">BOM</td><td>{{ doc.bom }}</td></tr></table><br>
-<table><tr><th>No.</th><th>Stock Code</th><th>Description</th><th>Request</th><th>UOM</th><th>Section WH</th><th>Issue</th><th>Sign</th></tr>
+<tr><td class="lbl">Finished Item</td><td>{{ doc.item }}</td><td class="lbl">BOM</td><td>{{ doc.bom }}</td></tr></table>
+<table><tr class="sec"><th>No.</th><th>Stock Code</th><th>Description</th><th>Request</th><th>UOM</th><th>Section WH</th><th>Issue</th><th>Sign</th></tr>
 {% for r in doc.pick_list %}<tr><td>{{ loop.index }}</td><td>{{ r.item_code }}</td><td>{{ r.description }}</td><td>{{ r.qty }}</td><td>{{ r.uom }}</td><td>{{ r.section_warehouse }}</td><td></td><td></td></tr>{% endfor %}</table>
-<br><table><tr><th colspan="3">Drawings</th></tr>{% for d in doc.drawings %}<tr><td>{{ d.drawing_no }}</td><td>{{ d.description }}</td><td>{{ d.drawing_file or '' }}</td></tr>{% endfor %}</table></div>""")
+<table><tr class="sec"><th colspan="3">Drawings</th></tr>{% for d in doc.drawings %}<tr><td>{{ d.drawing_no }}</td><td>{{ d.description }}</td><td>{{ d.drawing_file or '' }}</td></tr>{% endfor %}</table>
+<div class="bc">{{ code128_barcode(doc.name) | safe }}<small>Scan &rarr; {{ doc.name }}</small></div></div>""")
 
 	_pf("ISC Logbook Job Label", "Logbook", STYLE + """<div class="isc"><h3>JOB LOGBOOK LABEL</h3>
 <table><tr><td class="lbl">Job Number</td><td><b style="font-size:20px">{{ doc.job_number }}</b></td><td class="lbl">Date</td><td>{{ doc.get_formatted('log_date') }}</td></tr>
@@ -233,12 +274,13 @@ def setup_print_formats():
 <tr><td class="sec" colspan="4">Work Description</td></tr><tr><td colspan="4" style="height:40px">{{ doc.description or '' }}</td></tr>
 <tr><td class="lbl">Equipment</td><td>{{ doc.equipment or '' }}</td><td class="lbl">Make / Model</td><td>{{ doc.make or '' }} / {{ doc.model or '' }}</td></tr>
 <tr><td class="lbl">ISC Part No</td><td>{{ doc.isc_part_no or '' }}</td><td class="lbl">Stock Code</td><td>{{ doc.stock_code or '' }}</td></tr></table>
-<div style="text-align:center;margin-top:16px;">{{ code128_barcode(doc.job_number) | safe }}<div style="font-size:9px;color:#666;margin-top:2px;">Scan &rarr; Job No. {{ doc.job_number }}</div></div>
+<div style="text-align:center;margin-top:16px;">{{ code128_barcode(doc.name) | safe }}<div style="font-size:9px;color:#666;margin-top:2px;">Scan &rarr; {{ doc.name }}</div></div>
 </div>""")
 
 	_pf("ISC Material Request Sheet", "Material Request", STYLE + """<div class="isc"><h3>MATERIAL REQUEST SHEET</h3>
-<table><tr><td class="lbl">MR No.</td><td><b>{{ doc.name }}</b></td><td class="lbl">Job Number</td><td>{{ doc.job_number }}</td></tr>
-<tr><td class="lbl">Purpose</td><td>{{ doc.mr_reason or doc.material_request_type }}</td><td class="lbl">Date</td><td>{{ doc.get_formatted('transaction_date') }}</td></tr></table><br>
-<table><tr><th>No</th><th>Stock Code</th><th>Description</th><th>Request</th><th>Issue</th><th>UOM</th><th>From WH</th><th>To WH</th></tr>
+<table><tr><td class="lbl">MR No.</td><td><b>{{ doc.name }}</b></td><td class="lbl">Job Number</td><td>{{ doc.job_number or '' }}</td></tr>
+<tr><td class="lbl">Purpose</td><td>{{ doc.material_request_type }}</td><td class="lbl">Date</td><td>{{ doc.get_formatted('transaction_date') }}</td></tr></table>
+<table><tr class="sec"><th>No</th><th>Stock Code</th><th>Description</th><th>Request</th><th>Issue</th><th>UOM</th><th>From WH</th><th>To WH</th></tr>
 {% for i in doc.items %}<tr><td>{{ loop.index }}</td><td>{{ i.item_code }}</td><td>{{ i.item_name }}</td><td>{{ i.qty }}</td><td></td><td>{{ i.uom }}</td><td>{{ i.from_warehouse or '' }}</td><td>{{ i.warehouse or '' }}</td></tr>{% endfor %}</table>
-<br><table><tr><th>Approval Manager</th><th>Procurement</th><th>Inventory Control</th></tr><tr><td style="height:50px">{{ doc.workflow_state }}</td><td></td><td></td></tr></table></div>""")
+<table><tr class="sec c"><td>Approval Manager</td><td>Procurement</td><td>Inventory Control</td></tr><tr><td style="height:50px">{{ doc.workflow_state or '' }}</td><td></td><td></td></tr></table>
+<div class="bc">{{ code128_barcode(doc.name) | safe }}<small>Scan &rarr; {{ doc.name }}</small></div></div>""")

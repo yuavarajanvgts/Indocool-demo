@@ -123,7 +123,7 @@ def run():
 	wo.update({"production_item": FG, "bom_no": BOM, "qty": 1, "company": company,
 		"wip_warehouse": wip, "fg_warehouse": fg_wh, "transfer_material_against": "Work Order",
 		"use_multi_level_bom": 0, "job_number": job, "office_work_order": owo.name,
-		"dispatch_date_required": add_to_date(today(), days=21), "special_instruction": "Fabricate 1 x EA steel work radiator as per engineering design"})
+		"special_instruction": "Fabricate 1 x EA steel work radiator as per engineering design"})
 	wo.set_work_order_operations()
 	wo.insert(ignore_permissions=True)
 	wo.submit()
@@ -207,7 +207,6 @@ def _material_request(company, job, mr_type, reason, items):
 	mr.material_request_type = mr_type
 	mr.company = company
 	mr.job_number = job
-	mr.mr_reason = reason
 	mr.transaction_date = today()
 	mr.schedule_date = today()
 	for it in items:

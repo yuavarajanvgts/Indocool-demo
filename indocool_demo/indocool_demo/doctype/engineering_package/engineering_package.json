@@ -1,9 +1,11 @@
 {
  "actions": [],
+ "autoname": "field:job",
  "creation": "2026-12-03 15:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_pkg",
   "job",
   "customer",
   "branch_location",
@@ -19,55 +21,48 @@
   "sec_pl",
   "pick_list",
   "notes",
-  "sec_signoff",
-  "approval_manager_name",
-  "approval_manager_date",
-  "approval_manager_sign",
-  "cb_so1",
-  "procurement_name",
-  "procurement_date",
-  "procurement_sign",
-  "cb_so2",
-  "inventory_control_name",
-  "inventory_control_date",
-  "inventory_control_sign",
   "amended_from"
  ],
  "fields": [
   {
+   "fieldname": "tab_pkg",
+   "fieldtype": "Tab Break",
+   "label": "Package Details"
+  },
+  {
    "fieldname": "job",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Job Number",
    "options": "Logbook",
    "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1
+   "unique": 1
   },
   {
+   "fetch_from": "job.customer",
    "fieldname": "customer",
    "fieldtype": "Link",
    "label": "Customer",
    "options": "Customer",
-   "fetch_from": "job.customer",
    "read_only": 1
   },
   {
+   "default": "Bogor",
    "fieldname": "branch_location",
    "fieldtype": "Data",
-   "label": "Branch Location",
-   "default": "Bogor"
+   "label": "Branch Location"
   },
   {
+   "fetch_from": "job.description",
    "fieldname": "job_description",
    "fieldtype": "Data",
-   "label": "Description",
-   "fetch_from": "job.description"
+   "label": "Description"
   },
   {
+   "default": "Procurement",
    "fieldname": "attention",
    "fieldtype": "Data",
-   "label": "Attention",
-   "default": "Procurement"
+   "label": "Attention"
   },
   {
    "fieldname": "item",
@@ -89,21 +84,21 @@
    "fieldname": "released_by",
    "fieldtype": "Link",
    "label": "Released By",
+   "no_copy": 1,
    "options": "User",
-   "read_only": 1,
-   "no_copy": 1
+   "read_only": 1
   },
   {
    "fieldname": "released_on",
    "fieldtype": "Datetime",
    "label": "Released On",
-   "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "sec_dr",
-   "fieldtype": "Section Break",
-   "label": "Drawings"
+   "fieldtype": "Tab Break",
+   "label": "Drawings & Pick List"
   },
   {
    "fieldname": "drawings",
@@ -128,157 +123,97 @@
    "label": "Note"
   },
   {
-   "fieldname": "sec_signoff",
-   "fieldtype": "Section Break",
-   "hidden": 1,
-   "label": "Approvals"
-  },
-  {
-   "fieldname": "approval_manager_name",
-   "fieldtype": "Data",
-   "label": "Approval Manager - Name"
-  },
-  {
-   "fieldname": "approval_manager_date",
-   "fieldtype": "Date",
-   "label": "Approval Manager - Date"
-  },
-  {
-   "fieldname": "approval_manager_sign",
-   "fieldtype": "Data",
-   "label": "Approval Manager - Sign"
-  },
-  {
-   "fieldname": "cb_so1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "procurement_name",
-   "fieldtype": "Data",
-   "label": "Procurement - Name"
-  },
-  {
-   "fieldname": "procurement_date",
-   "fieldtype": "Date",
-   "label": "Procurement - Date"
-  },
-  {
-   "fieldname": "procurement_sign",
-   "fieldtype": "Data",
-   "label": "Procurement - Sign"
-  },
-  {
-   "fieldname": "cb_so2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "inventory_control_name",
-   "fieldtype": "Data",
-   "label": "Inventory Control - Name"
-  },
-  {
-   "fieldname": "inventory_control_date",
-   "fieldtype": "Date",
-   "label": "Inventory Control - Date"
-  },
-  {
-   "fieldname": "inventory_control_sign",
-   "fieldtype": "Data",
-   "label": "Inventory Control - Sign"
-  },
-  {
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
-   "options": "Engineering Package",
-   "read_only": 1,
    "no_copy": 1,
-   "print_hide": 1
+   "options": "Engineering Package",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-12-04 10:00:00",
+ "modified": "2026-12-04 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Engineering Package",
  "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Engineering",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "PPC",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Production Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Section Head",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "permissions": [
-  {
-   "role": "System Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Engineering",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "PPC",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Production Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Section Head",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  }
- ],
- "autoname": "field:job",
- "is_submittable": 1,
  "title_field": "job"
 }

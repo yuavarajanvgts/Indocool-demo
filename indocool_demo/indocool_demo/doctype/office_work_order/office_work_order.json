@@ -1,9 +1,11 @@
 {
  "actions": [],
+ "autoname": "field:job",
  "creation": "2026-12-03 15:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_order",
   "job",
   "customer",
   "customer_number",
@@ -21,12 +23,6 @@
   "od_component",
   "od_part",
   "sec_equip",
-  "equipment",
-  "make",
-  "model",
-  "isc_part_number",
-  "isc_stock_code",
-  "cb2",
   "delivery_required",
   "delivery_limit_date",
   "sec_instr",
@@ -46,30 +42,35 @@
  ],
  "fields": [
   {
+   "fieldname": "tab_order",
+   "fieldtype": "Tab Break",
+   "label": "Order Details"
+  },
+  {
    "fieldname": "job",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Job Number",
    "options": "Logbook",
    "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1
+   "unique": 1
   },
   {
+   "fetch_from": "job.customer",
    "fieldname": "customer",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Customer Name",
    "options": "Customer",
-   "fetch_from": "job.customer",
-   "read_only": 1,
-   "in_list_view": 1
+   "read_only": 1
   },
   {
+   "fetch_from": "customer.name",
+   "fetch_if_empty": 1,
    "fieldname": "customer_number",
    "fieldtype": "Data",
-   "label": "Customer Number",
-   "fetch_from": "customer.name",
-   "fetch_if_empty": 1
+   "label": "Customer Number"
   },
   {
    "fieldname": "customer_po_number",
@@ -78,9 +79,10 @@
   },
   {
    "fieldname": "location",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Location",
-   "default": "Stock Bogor"
+   "link_filters": "[[\"Location\",\"parent_location\",\"=\",\"Indocool\"]]",
+   "options": "Location"
   },
   {
    "fieldname": "sales_person",
@@ -88,28 +90,28 @@
    "label": "Sales Person"
   },
   {
+   "default": "0",
    "fieldname": "revision",
    "fieldtype": "Int",
-   "label": "Revision (Rev 0,1,2..)",
-   "default": "0"
+   "label": "Revision (Rev 0,1,2..)"
   },
   {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
   },
   {
+   "default": "Today",
    "fieldname": "wo_date",
    "fieldtype": "Date",
    "label": "WO Date",
-   "default": "Today",
    "reqd": 1
   },
   {
+   "default": "__user",
    "fieldname": "wo_done_by",
    "fieldtype": "Link",
    "label": "WO Done by",
-   "options": "User",
-   "default": "__user"
+   "options": "User"
   },
   {
    "fieldname": "sec_orderdesc",
@@ -117,11 +119,13 @@
    "label": "Order Description"
   },
   {
+   "default": "0",
    "fieldname": "od_supply",
    "fieldtype": "Check",
    "label": "Supply"
   },
   {
+   "default": "0",
    "fieldname": "od_fabrication",
    "fieldtype": "Check",
    "label": "Fabrication"
@@ -131,11 +135,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "0",
    "fieldname": "od_component",
    "fieldtype": "Check",
    "label": "Component (Rad, OC, AC, etc.)"
   },
   {
+   "default": "0",
    "fieldname": "od_part",
    "fieldtype": "Check",
    "label": "Part (Seal, Rad Cap, Tube, etc.)"
@@ -143,46 +149,7 @@
   {
    "fieldname": "sec_equip",
    "fieldtype": "Section Break",
-   "label": "Equipment / Delivery Required"
-  },
-  {
-   "fieldname": "equipment",
-   "fieldtype": "Data",
-   "label": "Equipment",
-   "fetch_from": "job.equipment",
-   "fetch_if_empty": 1
-  },
-  {
-   "fieldname": "make",
-   "fieldtype": "Data",
-   "label": "Make",
-   "fetch_from": "job.make",
-   "fetch_if_empty": 1
-  },
-  {
-   "fieldname": "model",
-   "fieldtype": "Data",
-   "label": "Model",
-   "fetch_from": "job.model",
-   "fetch_if_empty": 1
-  },
-  {
-   "fieldname": "isc_part_number",
-   "fieldtype": "Data",
-   "label": "ISC Part Number",
-   "fetch_from": "job.isc_part_no",
-   "fetch_if_empty": 1
-  },
-  {
-   "fieldname": "isc_stock_code",
-   "fieldtype": "Data",
-   "label": "ISC Stock Code",
-   "fetch_from": "job.stock_code",
-   "fetch_if_empty": 1
-  },
-  {
-   "fieldname": "cb2",
-   "fieldtype": "Column Break"
+   "label": "Delivery Required"
   },
   {
    "fieldname": "delivery_required",
@@ -191,14 +158,14 @@
    "options": "\nSame Day\nNext Day\nLimit\nNo Limit"
   },
   {
+   "depends_on": "eval:doc.delivery_required=='Limit'",
    "fieldname": "delivery_limit_date",
    "fieldtype": "Date",
-   "label": "Limit Date (if Limit)",
-   "depends_on": "eval:doc.delivery_required=='Limit'"
+   "label": "Limit Date (if Limit)"
   },
   {
    "fieldname": "sec_instr",
-   "fieldtype": "Section Break",
+   "fieldtype": "Tab Break",
    "label": "Instructions"
   },
   {
@@ -223,7 +190,7 @@
   },
   {
    "fieldname": "sec_deliv",
-   "fieldtype": "Section Break",
+   "fieldtype": "Tab Break",
    "label": "Terms, Packaging & Delivery Point"
   },
   {
@@ -256,91 +223,92 @@
    "label": "Delivery Point"
   },
   {
+   "default": "All direct purchased cooler or components must be weighed; net weight and packaged weights given to Engineering. Net and gross weights written on Work Description. Final packaged weight print out stapled to blank sheet in Dispatch Docs.",
    "fieldname": "special_note",
    "fieldtype": "Small Text",
    "label": "Note",
-   "read_only": 1,
-   "default": "All direct purchased cooler or components must be weighed; net weight and packaged weights given to Engineering. Net and gross weights written on Work Description. Final packaged weight print out stapled to blank sheet in Dispatch Docs."
+   "read_only": 1
   },
   {
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
-   "options": "Office Work Order",
-   "read_only": 1,
    "no_copy": 1,
-   "print_hide": 1
+   "options": "Office Work Order",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
- "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 17:00:00",
+ "modified": "2026-12-04 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Office Work Order",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Customer Support",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Office Admin",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Production Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "permissions": [
-  {
-   "role": "System Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Customer Support",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Office Admin",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  },
-  {
-   "role": "Production Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "email": 1,
-   "print": 1,
-   "report": 1,
-   "share": 1,
-   "export": 1
-  }
- ],
- "autoname": "field:job",
- "is_submittable": 1,
  "title_field": "job"
 }

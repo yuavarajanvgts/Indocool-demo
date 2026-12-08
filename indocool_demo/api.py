@@ -30,8 +30,10 @@ def complete_job(job):
 		missing.append(_("Some Material Requests are still draft / pending approval"))
 	if missing:
 		frappe.throw("<br>".join(missing), title=_("Cannot complete job {0}").format(job))
-	frappe.db.set_value("Logbook", job, "job_status", "Complete")
-	return "Complete"
+	frappe.db.set_value("Logbook", job, "status", "Finished")
+	if not frappe.db.get_value("Logbook", job, "finish_date"):
+		frappe.db.set_value("Logbook", job, "finish_date", frappe.utils.today())
+	return "Finished"
 
 
 @frappe.whitelist()

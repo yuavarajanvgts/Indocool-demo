@@ -11,9 +11,8 @@
   "customer",
   "priority",
   "job_type",
-  "job_status",
+  "status",
   "cb",
-  "pic",
   "isc_location",
   "requested_by",
   "created_by_user",
@@ -84,24 +83,17 @@
   },
   {
    "default": "WIP",
-   "fieldname": "job_status",
+   "fieldname": "status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Job Status",
-   "options": "Storage in Coming\nCurrent\nQuoted\nWIP\nWIP - Warranty\nStorage After Service\nWaiting Payment\nFinished\nFinished - ISC Stock\nFinished - Warranty\nFinished - Others\nLost\nLost - writen off\nTransferred To New J/n",
+   "options": "Storage in Coming\nCurrent\nQuoted\nWIP\nWIP - Warranty\nStorage After Service\nWaiting Payment\nFinished - Not Stored\nFinished\nFinished - ISC Stock\nFinished - Warranty\nFinished - Others\nLost\nLost - writen off\nTransferred To New J/n",
    "reqd": 1
   },
   {
    "fieldname": "cb",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "pic",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "PIC (Dept Handling)",
-   "options": "Department"
   },
   {
    "fieldname": "isc_location",
@@ -198,12 +190,13 @@
    "fieldname": "stock_code",
    "fieldtype": "Link",
    "label": "ISC Stock Code (Finished Item)",
+   "link_filters": "[[\"Item\",\"item_group\",\"=\",\"Products\"]]",
    "options": "Item"
   }
  ],
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 23:30:00.000000",
+ "modified": "2026-12-08 15:50:50.416297",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Logbook",
@@ -274,7 +267,23 @@
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": [],
+ "states": [
+  {"color": "Blue", "title": "Storage in Coming"},
+  {"color": "Blue", "title": "Current"},
+  {"color": "Purple", "title": "Quoted"},
+  {"color": "Orange", "title": "WIP"},
+  {"color": "Orange", "title": "WIP - Warranty"},
+  {"color": "Blue", "title": "Storage After Service"},
+  {"color": "Yellow", "title": "Waiting Payment"},
+  {"color": "Cyan", "title": "Finished - Not Stored"},
+  {"color": "Green", "title": "Finished"},
+  {"color": "Green", "title": "Finished - ISC Stock"},
+  {"color": "Green", "title": "Finished - Warranty"},
+  {"color": "Green", "title": "Finished - Others"},
+  {"color": "Red", "title": "Lost"},
+  {"color": "Red", "title": "Lost - writen off"},
+  {"color": "Gray", "title": "Transferred To New J/n"}
+ ],
  "title_field": "job_number",
  "track_changes": 1
 }

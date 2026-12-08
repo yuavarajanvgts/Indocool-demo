@@ -161,13 +161,16 @@ jinja = {
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	# When manufacturing finishes (Work Order Completed), mark the linked Logbook job as Finished
+	"Stock Entry": {
+		"on_submit": "indocool_demo.events.stock_entry_on_submit",
+		"on_cancel": "indocool_demo.events.stock_entry_on_cancel",
+	},
+	"Work Order": {
+		"on_update": "indocool_demo.events.work_order_on_update",
+	},
+}
 
 # Scheduled Tasks
 # ---------------

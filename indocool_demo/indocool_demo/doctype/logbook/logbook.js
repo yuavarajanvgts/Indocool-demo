@@ -18,7 +18,7 @@ frappe.ui.form.on("Logbook", {
 		frm.add_custom_button(__("Material Request (Step 10/12)"), () => {
 			frappe.new_doc("Material Request", { job_number: job });
 		}, __("Job Flow"));
-		if (frm.doc.job_status !== "Complete") {
+		if (!(frm.doc.status || "").startsWith("Finished")) {
 			frm.add_custom_button(__("Collect & Complete Job (Step 16-17)"), () => {
 				frappe.call("indocool_demo.api.complete_job", { job }).then(() => frm.reload_doc());
 			}, __("Job Flow"));

@@ -17,7 +17,7 @@
   "event": "Value Change",
   "filters": null,
   "from_attach_field": null,
-  "is_standard": 1,
+  "is_standard": 0,
   "message": "<p><b>{{ _(\"Material Request Type\") }}</b>: {{ doc.material_request_type }}<br>\n<b>{{ _(\"Company\") }}</b>: {{ doc.company }}</p>\n\n<h3>{{ _(\"Order Summary\") }}</h3>\n\n<table border=2 >\n    <tr align=\"center\">\n        <th>{{ _(\"Item Name\") }}</th>\n        <th>{{ _(\"Received Quantity\") }}</th>\n    </tr>\n    {% for item in doc.items %}\n        {% if frappe.utils.flt(item.received_qty, 2) > 0.0 %}\n            <tr align=\"center\">\n                <td>{{ item.item_code }}</td>\n                <td>{{ frappe.utils.flt(item.received_qty, 2) }}</td>\n            </tr>\n        {% endif %}\n    {% endfor %}\n</table>\n",
   "message_type": "HTML",
   "method": "",

@@ -112,6 +112,13 @@ def setup_naming():
 	# Job number: 5 digits, no prefix.  MR: MR-0001
 	make_property_setter("Material Request", "naming_series", "options", "MR-.####", "Text")
 	make_property_setter("Material Request", "naming_series", "default", "MR-.####", "Text")
+	# Customer: name by expression CUS-.####.  (CUS-0001, CUS-0002, ...)
+	# erpnext's Customer.autoname uses the naming_series field unless cust_master_name == "Customer Name"
+	frappe.db.set_single_value("Selling Settings", "cust_master_name", "Naming Series")
+	make_property_setter("Customer", "naming_series", "options", "CUS-.####.", "Text")
+	make_property_setter("Customer", "naming_series", "default", "CUS-.####.", "Text")
+	# Show the customer's name (title field) in Customer link fields instead of the raw CUS-#### id
+	make_property_setter("Customer", None, "show_title_field_in_link", "1", "Check", for_doctype=True)
 
 
 def setup_mr_workflow():
@@ -179,7 +186,7 @@ def setup_print_formats():
 <div class="isc"><h3>ISC WORK ORDER PRODUCTION - BY CUSTOMER SUPPORT (Rev {{ doc.revision or 0 }})</h3>
 <table style="border:0"><tr>
 <td style="border:0;width:56%;vertical-align:top;padding:0 4px 0 0"><table>
-<tr><td class="lbl">Customer Name</td><td>{{ doc.customer or lb.customer or '' }}</td></tr>
+<tr><td class="lbl">Customer Name</td><td>{{ doc.customer_name or '' }}</td></tr>
 <tr><td class="lbl">Customer Number</td><td>{{ doc.customer_number or '' }}</td></tr>
 <tr><td class="lbl">Customer PO Number</td><td>{{ doc.customer_po_number or 'N/A' }}</td></tr>
 <tr><td class="lbl">Location</td><td>{{ doc.location or '' }}</td></tr>
@@ -222,7 +229,7 @@ def setup_print_formats():
 <tr><td class="lbl">Work Order Date</td><td>{{ doc.get_formatted('creation') }}</td></tr>
 <tr><td class="lbl">Work Order Done By</td><td>{{ owo.wo_done_by or doc.owner }}</td></tr>
 <tr><td class="lbl">Job Number / Stock Code No.</td><td><b style="font-size:15px">{{ doc.job_number or '' }}</b></td></tr>
-<tr><td class="lbl">Customer</td><td>{{ lb.customer or '' }}</td></tr>
+<tr><td class="lbl">Customer</td><td>{{ frappe.db.get_value("Customer", lb.customer, "customer_name") or lb.customer or '' }}</td></tr>
 <tr><td class="lbl">Dispatch Date Required</td><td>{{ owo.delivery_limit_date or '' }}</td></tr>
 <tr><td class="lbl">Item Description</td><td>{{ doc.item_name or lb.description or '' }}</td></tr>
 <tr><td class="lbl">Equipment</td><td>{{ lb.equipment or '' }}</td></tr>
@@ -259,7 +266,7 @@ def setup_print_formats():
 
 	# --- Engineering Package pick list (with job-number barcode) ---
 	_pf("ISC Pick List", "Engineering Package", STYLE + """<div class="isc"><h3>PICK LIST - NON RAW MATERIAL / NON STOCK ITEM</h3>
-<table><tr><td class="lbl">Job Number</td><td>{{ doc.job }}</td><td class="lbl">Customer</td><td>{{ doc.customer }}</td></tr>
+<table><tr><td class="lbl">Job Number</td><td>{{ doc.job }}</td><td class="lbl">Customer</td><td>{{ frappe.db.get_value("Customer", doc.customer, "customer_name") or doc.customer or '' }}</td></tr>
 <tr><td class="lbl">Finished Item</td><td>{{ doc.item }}</td><td class="lbl">BOM</td><td>{{ doc.bom }}</td></tr></table>
 <table><tr class="sec"><th>No.</th><th>Stock Code</th><th>Description</th><th>Request</th><th>UOM</th><th>Section WH</th><th>Issue</th><th>Sign</th></tr>
 {% for r in doc.pick_list %}<tr><td>{{ loop.index }}</td><td>{{ r.item_code }}</td><td>{{ r.description }}</td><td>{{ r.qty }}</td><td>{{ r.uom }}</td><td>{{ r.section_warehouse }}</td><td></td><td></td></tr>{% endfor %}</table>
@@ -268,9 +275,9 @@ def setup_print_formats():
 
 	_pf("ISC Logbook Job Label", "Logbook", STYLE + """<div class="isc"><h3>JOB LOGBOOK LABEL</h3>
 <table><tr><td class="lbl">Job Number</td><td><b style="font-size:20px">{{ doc.job_number }}</b></td><td class="lbl">Date</td><td>{{ doc.get_formatted('log_date') }}</td></tr>
-<tr><td class="lbl">Customer</td><td>{{ doc.customer }}</td><td class="lbl">Status</td><td>{{ doc.job_status }}</td></tr>
+<tr><td class="lbl">Customer</td><td>{{ frappe.db.get_value("Customer", doc.customer, "customer_name") or doc.customer or '' }}</td><td class="lbl">Status</td><td>{{ doc.status }}</td></tr>
 <tr><td class="lbl">Job Type</td><td>{{ doc.job_type }}</td><td class="lbl">Priority</td><td>{{ doc.priority or '' }}</td></tr>
-<tr><td class="lbl">PIC</td><td>{{ doc.pic or '' }}</td><td class="lbl">Location</td><td>{{ doc.isc_location or '' }}</td></tr>
+<tr><td class="lbl">Location</td><td colspan="3">{{ doc.isc_location or '' }}</td></tr>
 <tr><td class="sec" colspan="4">Work Description</td></tr><tr><td colspan="4" style="height:40px">{{ doc.description or '' }}</td></tr>
 <tr><td class="lbl">Equipment</td><td>{{ doc.equipment or '' }}</td><td class="lbl">Make / Model</td><td>{{ doc.make or '' }} / {{ doc.model or '' }}</td></tr>
 <tr><td class="lbl">ISC Part No</td><td>{{ doc.isc_part_no or '' }}</td><td class="lbl">Stock Code</td><td>{{ doc.stock_code or '' }}</td></tr></table>

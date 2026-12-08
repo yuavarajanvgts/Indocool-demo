@@ -17,21 +17,49 @@ radiator (S-2769-135, BOM-S-2769-135-001):
 
 Run:  bench --site indocool.demo execute indocool_demo.demo_flow.run
 """
+import math
+
 import frappe
 from frappe.model.workflow import apply_workflow
-from frappe.utils import add_to_date, now_datetime, today
+from frappe.utils import add_to_date, flt, now_datetime, today
 
 from indocool_demo import api, demo_data
 
 FG = "S-2769-135"
-BOM = "BOM-S-2769-135-001"
 
-# opening stock in the MAIN store (existing company inventory before the job).
-# S-312 is deliberately omitted -> forces the procurement branch (steps 11-14).
-MAIN_STOCK = {"S-3363": 10, "S-3361": 10, "S-575": 10, "S-482": 5, "S-544": 5, "S-465": 5}
-PROCURE_ITEM = "S-312"
-PROCURE_QTY = 10
+
+def _default_bom(item):
+	"""Resolve the finished item's active/default BOM at runtime (its name is
+	auto-generated and increments, so it must never be hard-coded)."""
+	return (frappe.db.get_value("BOM", {"item": item, "is_active": 1, "is_default": 1}, "name")
+		or frappe.db.get_value("BOM", {"item": item, "is_active": 1}, "name"))
+
 APP_ROLES = ["Customer Support", "Office Admin", "Production Manager", "PPC", "Section Head", "Engineering", "Warehouse", "Procurement"]
+
+# Each spec builds ONE complete end-to-end job (Logbook -> Office WO -> Engineering
+# Package -> Work Order -> MRs/PO/PR -> manufacture -> Finished). Opening stock is
+# derived from the BOM automatically; `procure_item`, if set, is deliberately left
+# OUT of opening stock so the procurement branch (MR Purchase -> PO -> PR) runs.
+JOB_SPECS = [
+	{"fg": "S-2769-135", "customer": "ISC STOCK BGR", "qty": 1,
+	 "equipment": "Dozer", "make": "Komatsu", "model": "D85ESS-2", "isc_part_no": "61181B",
+	 "description": "1x Ea Fabricate Steel Work for Removable Tube Radiator suit Komatsu D85ESS",
+	 "order_description": "Fabrication", "drawing_no": "GA-18882-01",
+	 "drawing_desc": "Steel Work Radiator - General Arrangement",
+	 "procure_item": "S-312", "supplier": "Mitra Fastener Nusantara, PT"},
+	{"fg": "FG-RTRAD-PC800", "customer": "United Tractors, PT", "qty": 1,
+	 "equipment": "Excavator", "make": "Komatsu", "model": "PC800-8", "isc_part_no": "20Y-03-42121",
+	 "description": "1x Recore Radiator Assembly suit Komatsu PC800-8",
+	 "order_description": "Recore / Re-tube", "drawing_no": "GA-20Y-RAD-01",
+	 "drawing_desc": "Radiator Assembly PC800 - General Arrangement",
+	 "procure_item": "RM-CUT-19", "supplier": "Indah Logam Copper & Brass, PT"},
+	{"fg": "FG-OILCLR-D375", "customer": "Pamapersada Nusantara, PT", "qty": 1,
+	 "equipment": "Dozer", "make": "Komatsu", "model": "D375A-5", "isc_part_no": "17A-03-11320",
+	 "description": "1x Recondition Oil Cooler Assembly suit Komatsu D375A-5",
+	 "order_description": "Recondition", "drawing_no": "GA-17A-OC-01",
+	 "drawing_desc": "Oil Cooler Assembly D375 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+]
 
 
 # Transactional doctypes created by the flow, in safe teardown order
@@ -70,25 +98,74 @@ def teardown():
 	print("Demo flow documents removed; stock ledger reset to empty. Masters kept.")
 
 
-def run():
+def seed_full(n=None):
+	"""Build a few COMPLETE end-to-end jobs (one per JOB_SPECS entry) from a clean
+	slate. `n` limits how many (default: all specs that have a BOM).
+
+	Run:  bench --site indocool.demo execute indocool_demo.demo_flow.seed_full
+	      bench --site indocool.demo execute indocool_demo.demo_flow.seed_full --kwargs "{'n': 2}"
+	"""
 	company = frappe.db.get_single_value("Global Defaults", "default_company")
 	abbr = frappe.db.get_value("Company", company, "abbr")
+
+	# masters must be present
+	if not _default_bom(JOB_SPECS[0]["fg"]):
+		demo_data.load()
+	_ensure_admin_roles()
+
+	specs = [s for s in JOB_SPECS if _default_bom(s["fg"])]
+	if n:
+		specs = specs[:n]
+
+	teardown()
+	built = []
+	for spec in specs:
+		built.append(run_job(spec, company, abbr))
+
+	print("\n##################  ALL JOBS COMPLETE  ##################")
+	for b in built:
+		print(f"  {b['job']:6} {b['fg']:16} {b['customer']:28} -> {b['status']}")
+	print("#########################################################")
+	return built
+
+
+def run():
+	"""Build the single canonical S-2769-135 end-to-end job (clean slate)."""
+	company = frappe.db.get_single_value("Global Defaults", "default_company")
+	abbr = frappe.db.get_value("Company", company, "abbr")
+	if not _default_bom(JOB_SPECS[0]["fg"]):
+		demo_data.load()
+	_ensure_admin_roles()
+	return run_job(JOB_SPECS[0], company, abbr)
+
+
+def run_job(spec, company, abbr):
+	"""Build ONE complete end-to-end job for the given spec and return a summary dict.
+	Opening stock is derived from the BOM; the spec's `procure_item` (if any) is left
+	out of opening stock so the procurement branch runs for it."""
 	main = f"Stores - {abbr}"
 	wip = f"Work In Progress - {abbr}"
 	fg_wh = f"Finished Goods - {abbr}"
 
-	# masters must be present
-	if not frappe.db.exists("BOM", BOM):
-		demo_data.load()
+	FG = spec["fg"]
+	BOM = _default_bom(FG)
+	if not BOM:
+		frappe.throw(f"No active BOM found for {FG}; run demo_data.load() first")
+	bom_doc = frappe.get_doc("BOM", BOM)
+	qty = spec.get("qty", 1)
+	procure_item = spec.get("procure_item")
 
-	_ensure_admin_roles()
-	_opening_stock(company, main)
+	print(f"\n========== JOB: {FG} for {spec['customer']} (BOM {BOM}) ==========")
+
+	# ---- opening stock in main store for every component EXCEPT the procure_item ----
+	_opening_stock_from_bom(company, main, bom_doc, qty, skip=procure_item)
 
 	# ---- 1-3  Logbook (WIP) ----
 	lb = frappe.new_doc("Logbook")
-	lb.update({"customer": "ISC STOCK BGR", "job_type": "General Manufacturing", "job_status": "WIP",
-		"requested_by": "Via WhatsApp", "description": "1x Ea Fabricate Steel Work for Removable Tube Radiator suit Komatsu D85ESS",
-		"equipment": "Dozer", "make": "Komatsu", "model": "D85ESS-2", "isc_part_no": "61181B", "stock_code": FG})
+	lb.update({"customer": spec["customer"], "job_type": "General Manufacturing", "status": "WIP",
+		"requested_by": "Via WhatsApp", "description": spec["description"],
+		"equipment": spec.get("equipment"), "make": spec.get("make"), "model": spec.get("model"),
+		"isc_part_no": spec.get("isc_part_no"), "stock_code": FG})
 	lb.insert(ignore_permissions=True)
 	job = lb.name
 	print(f"[1-3] Logbook job {job} created (status WIP)")
@@ -96,10 +173,16 @@ def run():
 	# ---- 4  Office Work Order (submit) ----
 	owo_name = api.create_office_wo(job)
 	owo = frappe.get_doc("Office Work Order", owo_name)
-	owo.update({"order_description": "Fabrication", "delivery_required": "Limit",
+	# customer_number = the Logbook's customer id (CUS-####); customer_name = that customer's
+	# name. On the form these are filled by the Job field's client script; replicate it here so
+	# the demo record is complete.
+	cust = frappe.db.get_value("Logbook", job, "customer")
+	owo.update({"order_description": spec.get("order_description", "Fabrication"), "delivery_required": "Limit",
 		"delivery_limit_date": add_to_date(today(), days=21), "paint_colour": "as per eng's design",
 		"final_packaging_type": "Plywood box", "engineering_instruction": "Please issue drawing to production team",
-		"production_instruction": "Process this job as per scope of supply and eng's design"})
+		"production_instruction": "Process this job as per scope of supply and eng's design",
+		"customer_number": cust,
+		"customer_name": frappe.db.get_value("Customer", cust, "customer_name") or cust})
 	owo.save(ignore_permissions=True)
 	owo.submit()
 	print(f"[4]   Office Work Order {owo.name} submitted")
@@ -109,42 +192,45 @@ def run():
 	ep.job = job
 	ep.item = FG
 	ep.bom = BOM
-	bom_doc = frappe.get_doc("BOM", BOM)
 	for i in bom_doc.items:
 		ep.append("pick_list", {"item_code": i.item_code, "description": i.item_name, "qty": i.qty,
 			"uom": i.uom, "section_warehouse": i.source_warehouse})
-	ep.append("drawings", {"drawing_no": "GA-18882-01", "description": "Steel Work Radiator - General Arrangement"})
+	ep.append("drawings", {"drawing_no": spec.get("drawing_no", "GA-00000-01"),
+		"description": spec.get("drawing_desc", "General Arrangement")})
 	ep.insert(ignore_permissions=True)
 	ep.submit()
 	print(f"[6]   Engineering Package {ep.name} released ({len(ep.pick_list)} pick-list items)")
 
 	# ---- 7  Production Work Order (submit) ----
 	wo = frappe.new_doc("Work Order")
-	wo.update({"production_item": FG, "bom_no": BOM, "qty": 1, "company": company,
+	wo.update({"production_item": FG, "bom_no": BOM, "qty": qty, "company": company,
 		"wip_warehouse": wip, "fg_warehouse": fg_wh, "transfer_material_against": "Work Order",
 		"use_multi_level_bom": 0, "job_number": job, "office_work_order": owo.name,
-		"special_instruction": "Fabricate 1 x EA steel work radiator as per engineering design"})
+		"special_instruction": f"Produce {qty} x EA {FG} as per engineering design"})
 	wo.set_work_order_operations()
 	wo.insert(ignore_permissions=True)
 	wo.submit()
 	print(f"[7]   Production Work Order {wo.name} submitted (qty {wo.qty})")
 
-	# ---- 9  Availability check: section stores are empty -> everything short ----
+	# ---- 9  Availability check ----
 	ep.reload()
 	ok = ep.check_availability()
 	print(f"[9]   Pick-list availability in section stores: {'all available' if ok else 'SHORT (need transfer / procurement)'}")
 
-	# ---- 11-14  Procurement branch for S-312 (not in main store) ----
-	mr_proc = _material_request(company, job, "Purchase", "Procurement",
-		[{"item_code": PROCURE_ITEM, "qty": PROCURE_QTY, "warehouse": main}])
-	_approve(mr_proc)
-	print(f"[11-13] Procurement MR {mr_proc.name} approved by Production Manager")
-	po = _purchase_order(mr_proc.name, "Mitra Fastener Nusantara, PT")
-	pr = _purchase_receipt(po.name)
-	print(f"[14]  Purchase Order {po.name} -> Purchase Receipt {pr.name} ({PROCURE_QTY} x {PROCURE_ITEM} into {main})")
+	# ---- 11-14  Procurement branch (only if a procure_item was deliberately omitted) ----
+	po = pr = mr_proc = None
+	if procure_item:
+		need = _component_qty(bom_doc, procure_item, qty)
+		mr_proc = _material_request(company, job, "Purchase", "Procurement",
+			[{"item_code": procure_item, "qty": need, "warehouse": main}])
+		_approve(mr_proc)
+		print(f"[11-13] Procurement MR {mr_proc.name} approved by Production Manager")
+		po = _purchase_order(mr_proc.name, spec.get("supplier"))
+		pr = _purchase_receipt(po.name)
+		print(f"[14]  Purchase Order {po.name} -> Purchase Receipt {pr.name} ({need} x {procure_item} into {main})")
 
 	# ---- 10 & 13  Stock-transfer MR main -> section stores, approved, executed ----
-	transfer_items = [{"item_code": i.item_code, "qty": i.qty, "from_warehouse": main,
+	transfer_items = [{"item_code": i.item_code, "qty": i.qty * qty, "from_warehouse": main,
 		"warehouse": i.source_warehouse} for i in bom_doc.items]
 	mr_tr = _material_request(company, job, "Material Transfer", "Stock Transfer", transfer_items)
 	_approve(mr_tr)
@@ -163,19 +249,21 @@ def run():
 	# ---- 16-17  Collect & complete ----
 	result = api.complete_job(job)
 	lb.reload()
-	print(f"[16-17] complete_job -> Logbook {job} status = '{lb.job_status}' ({result})")
+	print(f"[16-17] complete_job -> Logbook {job} status = '{lb.status}' ({result})")
 
 	frappe.db.commit()
-	print("\n==================  FLOW COMPLETE  ==================")
-	print(f"Job {job}:  WIP  ->  Completed")
+	print("==================  FLOW COMPLETE  ==================")
+	print(f"Job {job}:  WIP  ->  {lb.status}")
 	print(f"  Office WO ............ {owo.name}")
 	print(f"  Engineering Package .. {ep.name}")
 	print(f"  Production WO ........ {wo.name}  ({wo.status})")
-	print(f"  Procurement MR ....... {mr_proc.name}  ->  PO {po.name}  ->  PR {pr.name}")
+	if po:
+		print(f"  Procurement MR ....... {mr_proc.name}  ->  PO {po.name}  ->  PR {pr.name}")
 	print(f"  Transfer MR .......... {mr_tr.name}  ->  SE {se_tr.name}")
 	print(f"  Manufacture .......... {se_mfg.name}")
 	print("====================================================")
-	return job
+	return {"job": job, "fg": FG, "customer": spec["customer"], "status": lb.status,
+		"work_order": wo.name, "office_wo": owo.name}
 
 
 # ---------------------------------------------------------------------------
@@ -191,13 +279,27 @@ def _ensure_admin_roles():
 	user.save(ignore_permissions=True)
 
 
-def _opening_stock(company, main):
+def _component_qty(bom_doc, item_code, wo_qty):
+	"""How much of a component the Work Order consumes (BOM per-unit qty x WO qty)."""
+	per = sum(flt(i.qty) for i in bom_doc.items if i.item_code == item_code)
+	return math.ceil(per * wo_qty) or 1
+
+
+def _opening_stock_from_bom(company, main, bom_doc, wo_qty, skip=None):
+	"""Receive opening stock into the main store for every BOM component (with a small
+	buffer) so the job can be fulfilled. `skip` leaves one item OUT, so the procurement
+	branch has to buy it in."""
 	se = frappe.new_doc("Stock Entry")
 	se.stock_entry_type = "Material Receipt"
 	se.company = company
-	for code, qty in MAIN_STOCK.items():
-		rate = frappe.db.get_value("Item", code, "valuation_rate") or 1
-		se.append("items", {"item_code": code, "qty": qty, "t_warehouse": main, "basic_rate": rate})
+	for i in bom_doc.items:
+		if i.item_code == skip:
+			continue
+		need = _component_qty(bom_doc, i.item_code, wo_qty)
+		rate = frappe.db.get_value("Item", i.item_code, "valuation_rate") or 1
+		se.append("items", {"item_code": i.item_code, "qty": need + 2, "t_warehouse": main, "basic_rate": rate})
+	if not se.items:
+		return
 	se.insert(ignore_permissions=True)
 	se.submit()
 
@@ -271,14 +373,32 @@ def _wo_stock_entry(wo_name, purpose):
 	return se
 
 
+# Shared, ever-advancing shop-floor clock. Every job-card time log gets its own
+# slot so operations on the same workstation never overlap (across jobs too), which
+# would otherwise raise OverlapError. Slot length is fixed and small - the time log
+# only has to be valid and non-overlapping, it need not match the BOM operation time.
+_SLOT_MINS = 30
+_shop_clock = None
+
+
+def _next_slot():
+	global _shop_clock
+	if _shop_clock is None:
+		# start a few days back so all the slots land in the past
+		_shop_clock = add_to_date(now_datetime(), days=-30)
+	start = _shop_clock
+	end = add_to_date(start, minutes=_SLOT_MINS)
+	_shop_clock = add_to_date(end, minutes=1)
+	return start, end
+
+
 def _complete_job_cards(wo_name):
 	cards = frappe.get_all("Job Card", filters={"work_order": wo_name}, order_by="sequence_id asc, idx asc", pluck="name")
 	for name in cards:
 		jc = frappe.get_doc("Job Card", name)
 		qty = jc.for_quantity or 1
-		start = now_datetime()
-		jc.append("time_logs", {"from_time": start, "to_time": add_to_date(start, minutes=jc.total_time_in_mins or 60),
-			"completed_qty": qty})
+		start, end = _next_slot()
+		jc.append("time_logs", {"from_time": start, "to_time": end, "completed_qty": qty})
 		jc.save(ignore_permissions=True)
 		jc.submit()
 	return len(cards)

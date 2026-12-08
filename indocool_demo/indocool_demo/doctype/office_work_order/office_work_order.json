@@ -7,7 +7,7 @@
  "field_order": [
   "tab_order",
   "job",
-  "customer",
+  "customer_name",
   "customer_number",
   "customer_po_number",
   "location",
@@ -57,20 +57,17 @@
    "unique": 1
   },
   {
-   "fetch_from": "job.customer",
-   "fieldname": "customer",
-   "fieldtype": "Link",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Customer Name",
-   "options": "Customer",
    "read_only": 1
   },
   {
-   "fetch_from": "customer.name",
-   "fetch_if_empty": 1,
    "fieldname": "customer_number",
    "fieldtype": "Data",
-   "label": "Customer Number"
+   "label": "Customer Number",
+   "read_only": 1
   },
   {
    "fieldname": "customer_po_number",
@@ -78,6 +75,7 @@
    "label": "Customer PO Number"
   },
   {
+   "fetch_from": "job.isc_location",
    "fieldname": "location",
    "fieldtype": "Link",
    "label": "Location",
@@ -195,8 +193,9 @@
   },
   {
    "fieldname": "term_of_payment",
-   "fieldtype": "Data",
-   "label": "Term Of Payment"
+   "fieldtype": "Link",
+   "label": "Term Of Payment",
+   "options": "Payment Term"
   },
   {
    "fieldname": "paint_colour",
@@ -242,7 +241,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 23:30:00.000000",
+ "modified": "2026-12-08 15:17:36.998352",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Office Work Order",

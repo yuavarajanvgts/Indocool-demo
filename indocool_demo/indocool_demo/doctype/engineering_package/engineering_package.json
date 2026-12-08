@@ -9,11 +9,10 @@
   "job",
   "customer",
   "branch_location",
-  "job_description",
-  "attention",
   "item",
   "bom",
   "cb",
+  "job_description",
   "released_by",
   "released_on",
   "sec_dr",
@@ -47,24 +46,22 @@
    "read_only": 1
   },
   {
-   "default": "Bogor",
+   "fetch_from": "job.isc_location",
    "fieldname": "branch_location",
-   "fieldtype": "Data",
-   "label": "Branch Location"
+   "fieldtype": "Link",
+   "label": "Branch Location",
+   "link_filters": "[[\"Location\",\"parent_location\",\"=\",\"Indocool\"]]",
+   "options": "Location"
   },
   {
    "fetch_from": "job.description",
+   "fetch_if_empty": 1,
    "fieldname": "job_description",
-   "fieldtype": "Data",
+   "fieldtype": "Text",
    "label": "Description"
   },
   {
-   "default": "Procurement",
-   "fieldname": "attention",
-   "fieldtype": "Data",
-   "label": "Attention"
-  },
-  {
+   "fetch_from": "job.stock_code",
    "fieldname": "item",
    "fieldtype": "Link",
    "label": "Finished Item",
@@ -132,13 +129,14 @@
    "read_only": 1
   }
  ],
- "index_web_pages_for_search": 0,
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-04 23:30:00.000000",
+ "modified": "2026-12-08 13:07:43.949115",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Engineering Package",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -212,6 +210,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

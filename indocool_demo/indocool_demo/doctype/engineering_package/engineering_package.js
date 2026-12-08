@@ -1,3 +1,18 @@
+function set_default_bom(frm, force) {
+	if (!frm.doc.item) return;
+	if (frm.doc.bom && !force) return;
+	// Auto-select the default (else any active) BOM for the finished item
+	frappe.db.get_value("BOM", { item: frm.doc.item, is_active: 1, is_default: 1 }, "name").then((r) => {
+		if (r.message && r.message.name) {
+			frm.set_value("bom", r.message.name);
+			return;
+		}
+		frappe.db.get_value("BOM", { item: frm.doc.item, is_active: 1 }, "name").then((r2) => {
+			if (r2.message && r2.message.name) frm.set_value("bom", r2.message.name);
+		});
+	});
+}
+
 frappe.ui.form.on("Engineering Package", {
 	refresh(frm) {
 		if (frm.doc.__islocal) return;
@@ -28,9 +43,14 @@ frappe.ui.form.on("Engineering Package", {
 	job(frm) {
 		if (frm.doc.job && !frm.doc.item) {
 			frappe.db.get_value("Logbook", frm.doc.job, "stock_code").then((r) => {
-				if (r.message && r.message.stock_code) frm.set_value("item", r.message.stock_code);
+				if (r.message && r.message.stock_code) {
+					frm.set_value("item", r.message.stock_code).then(() => set_default_bom(frm));
+				}
 			});
 		}
+	},
+	item(frm) {
+		set_default_bom(frm, true);
 	},
 	bom(frm) {
 		if (!frm.doc.bom || (frm.doc.pick_list || []).length) return;

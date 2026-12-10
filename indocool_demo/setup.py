@@ -291,3 +291,29 @@ def setup_print_formats():
 {% for i in doc.items %}<tr><td>{{ loop.index }}</td><td>{{ i.item_code }}</td><td>{{ i.item_name }}</td><td>{{ i.qty }}</td><td></td><td>{{ i.uom }}</td><td>{{ i.from_warehouse or '' }}</td><td>{{ i.warehouse or '' }}</td></tr>{% endfor %}</table>
 <table><tr class="sec c"><td>Approval Manager</td><td>Procurement</td><td>Inventory Control</td></tr><tr><td style="height:50px">{{ doc.workflow_state or '' }}</td><td></td><td></td></tr></table>
 <div class="bc">{{ code128_barcode(doc.name) | safe }}<small>Scan &rarr; {{ doc.name }}</small></div></div>""")
+
+	# --- Job Summary (costing sheet): Estimate / Final, with variance on Final ---
+	_pf("ISC Job Summary", "Job Summary", STYLE + CHK + """<div class="isc">
+<table style="border:0"><tr>
+<td style="border:0;width:60%"><b style="font-size:13px">Branch Location: {{ doc.branch_location or 'Bogor' }}</b></td>
+<td style="border:0;width:40%;text-align:right">{{ chk(doc.summary_type=='Estimate') }} Estimate &nbsp; {{ chk(doc.summary_type=='Final') }} Final</td>
+</tr></table>
+<h3>JOB SUMMARY &nbsp; Job No.: {{ doc.job }}</h3>
+<table>
+<tr><td class="lbl">Customer</td><td>{{ frappe.db.get_value("Customer", doc.customer, "customer_name") or doc.customer or '' }}</td><td class="lbl">Job Category</td><td>{{ doc.job_category or '' }}</td></tr>
+<tr><td class="lbl">Description</td><td colspan="3">{{ doc.description or '' }}</td></tr></table>
+<table><tr class="sec"><th style="width:50%">Costing (Rp)</th><th>Amount</th></tr>
+<tr><td class="lbl">Material Cost</td><td>{{ doc.get_formatted('material_cost') }}</td></tr>
+<tr><td class="lbl">Labour Cost ({{ '%.2f'|format(doc.labour_hours or 0) }} hrs)</td><td>{{ doc.get_formatted('labour_cost') }}</td></tr>
+<tr><td class="lbl">Freight</td><td>{{ doc.get_formatted('freight') }}</td></tr>
+<tr><td class="lbl">Other Cost</td><td>{{ doc.get_formatted('other_cost') }}</td></tr>
+<tr class="sec"><td>Total Cost</td><td>{{ doc.get_formatted('total_cost') }}</td></tr>
+<tr><td class="lbl">Sell Price</td><td>{{ doc.get_formatted('sell_price') }}</td></tr>
+<tr><td class="lbl">Profit (Profit %: {{ '%.2f'|format(doc.profit_pct or 0) }} %)</td><td>{{ doc.get_formatted('profit') }}</td></tr></table>
+{% if doc.summary_type=='Final' and doc.cost_variance %}
+<table><tr class="sec"><th>Estimate vs Actual</th><th>Estimated</th><th>Actual</th><th>Variance</th><th>Status</th></tr>
+{% for r in doc.cost_variance %}<tr><td class="lbl">{{ r.category }}</td><td>{{ r.get_formatted('estimated') }}</td><td>{{ r.get_formatted('actual') }}</td><td>{{ r.get_formatted('variance') }}</td><td>{{ r.status }}</td></tr>{% endfor %}</table>
+{% endif %}
+<table><tr><td class="lbl">Prepared by</td><td>{{ doc.prepared_by or '' }}</td><td class="lbl">Prepared Date</td><td>{{ doc.get_formatted('prepared_date') if doc.prepared_date else '' }}</td><td class="lbl">Approved by</td><td>{{ doc.approved_by or '' }}</td></tr></table>
+<div class="ft">Note: Sell Price excludes 11% PPN Tax. Any category &plusmn;5% off the estimate must be reported to management.</div>
+</div>""")

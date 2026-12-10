@@ -299,7 +299,7 @@ fixtures = [
 	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", [
-		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List"]]]},
+		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List", "ISC Job Summary"]]]},
 	{"dt": "Workflow", "filters": [["name", "=", "Indocool MR Approval"]]},
 	{"dt": "Workflow State", "filters": [["name", "in", ["Pending Approval", "Draft", "Rejected", "Approved", "Pending"]]]},
 	{"dt": "Workflow Action Master", "filters": [["name", "in", ["Request Approval", "Review", "Reject", "Approve"]]]},

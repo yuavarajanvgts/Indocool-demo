@@ -11,6 +11,7 @@ Run:  bench --site indocool.demo execute indocool_demo.demo_data.load
 Wipe: bench --site indocool.demo execute indocool_demo.demo_data.unload
 """
 import frappe
+from frappe.utils import flt
 
 # ---------------------------------------------------------------------------
 # Reference data (relevant to ISC - Bogor heat exchanger specialist)
@@ -187,11 +188,21 @@ def _locations():
 
 
 def _operations():
+	# Workstation.hour_rate is read-only and recomputed as the sum of its workstation_costs
+	# rows, so the labour rate is seeded there (a bare hour_rate= is reset to 0 on save).
+	# operating_component is a mandatory master link.
+	if not frappe.db.exists("Workstation Operating Component", "Labour"):
+		frappe.get_doc({"doctype": "Workstation Operating Component", "component_name": "Labour"}).insert(ignore_permissions=True)
 	for op, rate in OPERATIONS:
 		if not frappe.db.exists("Operation", op):
 			frappe.get_doc({"doctype": "Operation", "name": op}).insert(ignore_permissions=True)
 		if not frappe.db.exists("Workstation", op):
-			frappe.get_doc({"doctype": "Workstation", "workstation_name": op, "hour_rate": rate}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Workstation", "workstation_name": op,
+				"workstation_costs": [{"operating_component": "Labour", "operating_cost": rate}]}).insert(ignore_permissions=True)
+		elif not flt(frappe.db.get_value("Workstation", op, "hour_rate")):
+			ws = frappe.get_doc("Workstation", op)
+			ws.set("workstation_costs", [{"operating_component": "Labour", "operating_cost": rate}])
+			ws.save(ignore_permissions=True)
 
 
 def _suppliers():

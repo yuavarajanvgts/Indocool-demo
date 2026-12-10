@@ -118,7 +118,7 @@
    "label": "Costing (Rp)"
   },
   {
-   "description": "Auto: raw-material + component cost (pick-list / consumed stock × item valuation).",
+   "description": "Auto. Estimate = planned cost (pick list / BOM x valuation). Final = actual cost from the job's Blue Sheet, then consumed stock, then the plan.",
    "fieldname": "material_cost",
    "fieldtype": "Currency",
    "label": "Material Cost",
@@ -206,7 +206,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-09 15:00:00",
+ "modified": "2026-12-10 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Job Summary",

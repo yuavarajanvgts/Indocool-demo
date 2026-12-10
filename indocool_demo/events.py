@@ -1,6 +1,7 @@
 import frappe
 from frappe.utils import flt, today
 from erpnext.stock.utils import get_latest_stock_qty
+from erpnext.stock.doctype.material_request.material_request import make_purchase_order as _make_purchase_order
 
 # Terminal manufacturing states for a Logbook job:
 FINISHED = "Finished"  # Work Order completed AND finished stock is in the Finished Goods warehouse
@@ -118,3 +119,28 @@ def stock_entry_on_submit(doc, method=None):
 def stock_entry_on_cancel(doc, method=None):
 	for job in _jobs_touched_by_stock_entry(doc):
 		sync_job_status(job)
+
+
+# --- Job # carry-over: Material Request -> Purchase Order ---
+
+@frappe.whitelist()
+def make_purchase_order(source_name, target_doc=None, args=None):
+	"""Wraps ERPNext's "Create > Purchase Order" on a Material Request so the new draft already shows the Job #."""
+	doc = _make_purchase_order(source_name, target_doc, args)
+	job = frappe.db.get_value("Material Request", source_name, "job_number")
+	if job and not doc.get("job_number"):
+		doc.job_number = job
+	return doc
+
+
+def set_job_number_from_material_request(doc, method=None):
+	"""Purchase Order validate: fill Job # from the Material Request(s) of its items when it is empty
+	(covers POs mapped by other routes, e.g. Supplier Quotation, or created by script)."""
+	if doc.get("job_number"):
+		return
+	mrs = {d.material_request for d in doc.items if d.get("material_request")}
+	if not mrs:
+		return
+	jobs = {j for j in frappe.get_all("Material Request", filters={"name": ["in", list(mrs)]}, pluck="job_number") if j}
+	if len(jobs) == 1:  # items from MRs of different jobs: leave blank rather than guess
+		doc.job_number = jobs.pop()

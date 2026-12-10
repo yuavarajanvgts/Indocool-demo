@@ -1,6 +1,35 @@
 {
- "charts": [],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eSOP 1 - General Manufacturing Job\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"p1\", \"type\": \"paragraph\", \"data\": {\"text\": \"Follow the shortcuts top to bottom: Logbook (job number) \\u2192 Office WO \\u2192 Engineering Package \\u2192 Production WO \\u2192 MR \\u2192 Procurement \\u2192 Job Cards \\u2192 Complete Job.\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Logbook \", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Office Work Order\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Package\", \"col\": 4}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Production Work Order\", \"col\": 4}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Requests\", \"col\": 4}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Entry\", \"col\": 4}}, {\"id\": \"s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"s7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Job Cards\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Raw Material List\", \"col\": 4}}]",
+ "charts": [
+  {
+   "chart_name": "Jobs by Status",
+   "label": "Jobs by Status"
+  },
+  {
+   "chart_name": "Jobs by Job Type",
+   "label": "Jobs by Job Type"
+  },
+  {
+   "chart_name": "Jobs Created per Month",
+   "label": "Jobs Created per Month"
+  },
+  {
+   "chart_name": "Work Orders by Status",
+   "label": "Work Orders by Status"
+  },
+  {
+   "chart_name": "Purchase Spend per Month",
+   "label": "Purchase Spend per Month"
+  },
+  {
+   "chart_name": "Estimated vs Actual Cost",
+   "label": "Estimated vs Actual Cost"
+  },
+  {
+   "chart_name": "Material Cost per Month",
+   "label": "Material Cost per Month"
+  }
+ ],
+ "content": "[{\"id\": \"dh1\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eJob Dashboard\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"dn2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Jobs\", \"col\": 3}}, {\"id\": \"dn3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jobs Overdue\", \"col\": 3}}, {\"id\": \"dn4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jobs Finished This Month\", \"col\": 3}}, {\"id\": \"dn5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Sell Value (Month)\", \"col\": 3}}, {\"id\": \"dc6\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Jobs by Status\", \"col\": 6}}, {\"id\": \"dc7\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Jobs by Job Type\", \"col\": 6}}, {\"id\": \"dc8\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Jobs Created per Month\", \"col\": 12}}, {\"id\": \"ds9\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"dh10\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eProduction &amp; Procurement\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"dn11\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Work Orders In Progress\", \"col\": 3}}, {\"id\": \"dn12\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Job Cards\", \"col\": 3}}, {\"id\": \"dn13\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Pending Material Requests\", \"col\": 3}}, {\"id\": \"dn14\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"POs Awaiting Receipt\", \"col\": 3}}, {\"id\": \"dc15\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Work Orders by Status\", \"col\": 6}}, {\"id\": \"dc16\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Purchase Spend per Month\", \"col\": 6}}, {\"id\": \"ds17\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"dh18\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eCosting\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"dn19\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Average Profit %\", \"col\": 4}}, {\"id\": \"dn20\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Material Cost (Month)\", \"col\": 4}}, {\"id\": \"dn21\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blue Sheets (Month)\", \"col\": 4}}, {\"id\": \"dc22\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Estimated vs Actual Cost\", \"col\": 6}}, {\"id\": \"dc23\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Material Cost per Month\", \"col\": 6}}, {\"id\": \"ds24\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eSOP 1 - General Manufacturing Job\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"p1\", \"type\": \"paragraph\", \"data\": {\"text\": \"Follow the shortcuts top to bottom: Logbook (job number) \\u2192 Office WO \\u2192 Engineering Package \\u2192 Production WO \\u2192 MR \\u2192 Procurement \\u2192 Job Cards \\u2192 Complete Job.\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Logbook \", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Office Work Order\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Package\", \"col\": 4}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Production Work Order\", \"col\": 4}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Requests\", \"col\": 4}}, {\"id\": \"s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Entry\", \"col\": 4}}, {\"id\": \"s6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"s7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Job Cards\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Raw Material List\", \"col\": 4}}, {\"id\": \"s9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Blue Sheet\", \"col\": 4}}]",
  "creation": "2026-12-03 12:57:10.528061",
  "custom_blocks": [],
  "docstatus": 0,
@@ -14,11 +43,56 @@
  "label": "Indocool Demo",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-12-04 17:34:55.379086",
+ "modified": "2026-12-10 14:22:20.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Indocool Demo",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Open Jobs",
+   "number_card_name": "Open Jobs"
+  },
+  {
+   "label": "Jobs Overdue",
+   "number_card_name": "Jobs Overdue"
+  },
+  {
+   "label": "Jobs Finished This Month",
+   "number_card_name": "Jobs Finished This Month"
+  },
+  {
+   "label": "Total Sell Value (Month)",
+   "number_card_name": "Total Sell Value (Month)"
+  },
+  {
+   "label": "Work Orders In Progress",
+   "number_card_name": "Work Orders In Progress"
+  },
+  {
+   "label": "Open Job Cards",
+   "number_card_name": "Open Job Cards"
+  },
+  {
+   "label": "Pending Material Requests",
+   "number_card_name": "Pending Material Requests"
+  },
+  {
+   "label": "POs Awaiting Receipt",
+   "number_card_name": "POs Awaiting Receipt"
+  },
+  {
+   "label": "Average Profit %",
+   "number_card_name": "Average Profit %"
+  },
+  {
+   "label": "Material Cost (Month)",
+   "number_card_name": "Material Cost (Month)"
+  },
+  {
+   "label": "Blue Sheets (Month)",
+   "number_card_name": "Blue Sheets (Month)"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
@@ -95,6 +169,14 @@
    "doc_view": "List",
    "label": "Raw Material List",
    "link_to": "Raw Material List",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Blue Sheet",
+   "link_to": "Blue Sheet",
+   "stats_filter": "[]",
    "type": "DocType"
   }
  ],

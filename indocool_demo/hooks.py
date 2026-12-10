@@ -170,6 +170,8 @@ doc_events = {
 	"Work Order": {
 		"on_update": "indocool_demo.events.work_order_on_update",
 	},
+	# Carry the Job # from the Material Request onto its Purchase Order
+	"Purchase Order": {"validate": "indocool_demo.events.set_job_number_from_material_request"},
 }
 
 # Scheduled Tasks
@@ -286,6 +288,10 @@ doc_events = {
 
 
 # --- Indocool SOP 1 prototype ---
+override_whitelisted_methods = {
+	"erpnext.stock.doctype.material_request.material_request.make_purchase_order": "indocool_demo.events.make_purchase_order",
+}
+
 after_install = "indocool_demo.setup.after_install"
 after_migrate = "indocool_demo.setup.after_migrate"
 
@@ -296,7 +302,7 @@ doctype_js = {"Work Order": "public/js/work_order.js", "Material Request": "publ
 # Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)
 fixtures = [
 	{"dt": "Letter Head", "filters": [["name", "=", "Indocool"]]},
-	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
+	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item", "Purchase Order"]]]},
 	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", [
 		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List", "ISC Job Summary"]]]},

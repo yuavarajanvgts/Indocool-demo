@@ -1,0 +1,23 @@
+{
+ "color": "#E24C4C",
+ "creation": "2026-12-10 11:50:53.765409",
+ "currency": "INR",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Jobs Overdue",
+ "method": "indocool_demo.dashboard.overdue_jobs",
+ "modified": "2026-12-10 11:50:53.765409",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Jobs Overdue",
+ "owner": "Administrator",
+ "report_function": "Sum",
+ "show_full_number": 0,
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Custom"
+}

@@ -37,12 +37,28 @@ class JobSummary(Document):
 		self.profit_pct = (flt(self.profit) / flt(self.sell_price) * 100) if flt(self.sell_price) else 0
 
 	def _material_cost(self):
-		# Final = actual consumed stock value; Estimate (or no consumption yet) = planned.
+		# Estimate = planned cost (Engineering Package pick list / BOM items x valuation rate).
+		# Final    = ACTUAL cost, so the variance compares plan vs actual:
+		#   1. sum of the job's Blue Sheet grand totals, else
+		#   2. stock consumed by the job's Manufacture Stock Entries, else
+		#   3. the planned cost (with a warning - there is no actual to compare against).
 		if self.summary_type == "Final":
+			actual = self._blue_sheet_material_cost()
+			if actual is not None:
+				return actual
 			consumed = self._consumed_material_cost()
 			if consumed is not None:
 				return consumed
+			frappe.msgprint(
+				_("No Blue Sheet or consumed stock found for job {0} - material cost uses the planned cost, so no real variance can be shown.").format(self.job),
+				indicator="orange", alert=True,
+			)
 		return self._planned_material_cost()
+
+	def _blue_sheet_material_cost(self):
+		"""Sum of Blue Sheet grand totals for the job (same filter as the Material Cost per Job chart)."""
+		rows = frappe.get_all("Blue Sheet", filters={"job": self.job, "docstatus": ["<", 2]}, fields=["grand_total"])
+		return sum(flt(r.grand_total) for r in rows) if rows else None
 
 	def _planned_material_cost(self):
 		total = 0.0

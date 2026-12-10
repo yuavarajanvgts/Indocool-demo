@@ -23,6 +23,7 @@ def after_migrate():
 	create_custom_fields(CUSTOM_FIELDS, ignore_validate=True)
 	setup_naming()
 	setup_mr_workflow()
+	setup_blue_sheet_workflow()
 	setup_print_formats()
 	seed_letter_head()
 	frappe.db.commit()
@@ -43,6 +44,10 @@ CUSTOM_FIELDS = {
 		dict(fieldname='office_work_order', fieldtype='Link', insert_after='allow_alternative_item', label='Office Work Order', options='Office Work Order'),
 		dict(fieldname='isc_sec_special', fieldtype='Section Break', insert_after='office_work_order', label='Special Instruction'),
 		dict(fieldname='special_instruction', fieldtype='Text', insert_after='isc_sec_special', label='Special Instruction'),
+	],
+	"Purchase Order": [  # copied from the Material Request it is raised from (see events.py); read by the Blue Sheet
+		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job #", insert_after="naming_series",
+			in_list_view=1, in_standard_filter=1, search_index=1),
 	],
 	"Material Request": [
 		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job Number", insert_after="naming_series", reqd=0, in_standard_filter=1),
@@ -146,6 +151,37 @@ def setup_mr_workflow():
 			{"state": "Pending Approval", "action": "Approve", "next_state": "Approved", "allowed": "Production Manager"},
 			{"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Production Manager"},
 			{"state": "Rejected", "action": "Request Approval", "next_state": "Pending Approval", "allowed": "Section Head"},
+		],
+	}).insert(ignore_permissions=True)
+
+
+def setup_blue_sheet_workflow():
+	"""Blue Sheet sign-off chain (as printed on the sheet): Administration -> Sales Approval -> Inventory -> Final Authorisation."""
+	name = "Indocool Blue Sheet Approval"
+	for s, style in [("Draft", "Warning"), ("Pending Sales Approval", "Primary"), ("Pending Inventory", "Primary"),
+			("Pending Final Authorisation", "Primary"), ("Authorised", "Success")]:
+		if not frappe.db.exists("Workflow State", s):
+			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": s, "style": style}).insert(ignore_permissions=True)
+	for a in ["Submit to Sales", "Approve Sales", "Release Stock", "Authorise"]:
+		if not frappe.db.exists("Workflow Action Master", a):
+			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": a}).insert(ignore_permissions=True)
+	if frappe.db.exists("Workflow", name):
+		return
+	frappe.get_doc({
+		"doctype": "Workflow", "workflow_name": name, "document_type": "Blue Sheet", "is_active": 1,
+		"workflow_state_field": "workflow_state", "send_email_alert": 0,
+		"states": [
+			{"state": "Draft", "doc_status": "0", "allow_edit": "Office Admin"},
+			{"state": "Pending Sales Approval", "doc_status": "0", "allow_edit": "Customer Support"},
+			{"state": "Pending Inventory", "doc_status": "0", "allow_edit": "Warehouse"},
+			{"state": "Pending Final Authorisation", "doc_status": "0", "allow_edit": "Production Manager"},
+			{"state": "Authorised", "doc_status": "1", "allow_edit": "Production Manager"},
+		],
+		"transitions": [
+			{"state": "Draft", "action": "Submit to Sales", "next_state": "Pending Sales Approval", "allowed": "Office Admin"},
+			{"state": "Pending Sales Approval", "action": "Approve Sales", "next_state": "Pending Inventory", "allowed": "Customer Support"},
+			{"state": "Pending Inventory", "action": "Release Stock", "next_state": "Pending Final Authorisation", "allowed": "Warehouse"},
+			{"state": "Pending Final Authorisation", "action": "Authorise", "next_state": "Authorised", "allowed": "Production Manager"},
 		],
 	}).insert(ignore_permissions=True)
 
@@ -317,3 +353,24 @@ def setup_print_formats():
 <table><tr><td class="lbl">Prepared by</td><td>{{ doc.prepared_by or '' }}</td><td class="lbl">Prepared Date</td><td>{{ doc.get_formatted('prepared_date') if doc.prepared_date else '' }}</td><td class="lbl">Approved by</td><td>{{ doc.approved_by or '' }}</td></tr></table>
 <div class="ft">Note: Sell Price excludes 11% PPN Tax. Any category &plusmn;5% off the estimate must be reported to management.</div>
 </div>""")
+
+	# --- Blue Sheet Extra (SOP 7): job material cost sheet, same layout as ISC-CD-10116-Rev10 ---
+	_pf("ISC Blue Sheet", "Blue Sheet", STYLE + CHK + """<style>.bsx table{table-layout:fixed}.bsx td,.bsx th{border:1px solid #000!important;color:#000;word-wrap:break-word}.bsx th{background:#d9d9d9;font-weight:700;text-align:center;vertical-align:middle}.bsx .lbl{width:auto;background:#f2f2f2}.bsx .r{text-align:right}.bsx td{white-space:nowrap}.bsx td:nth-child(3){white-space:normal}.bsx .sec{background:#d9d9d9}</style>
+<div class="isc bsx"><h3>BLUE SHEET EXTRA &nbsp; <small>Branch: {{ doc.branch_location }} &nbsp; Revision: {{ doc.revision or 0 }}</small></h3>
+<table><colgroup><col style="width:19%"><col style="width:31%"><col style="width:19%"><col style="width:31%"></colgroup>
+<tr><td class="lbl">JOB #</td><td><b style="font-size:15px;color:#c00">{{ doc.job }}</b></td><td class="lbl">Company</td><td>{{ frappe.db.get_value('Customer', doc.customer, 'customer_name') or doc.customer or '' }}</td></tr>
+<tr><td class="lbl">Job Type</td><td>{{ doc.job_type or '' }}</td><td class="lbl">Make / Model</td><td>{{ doc.make or '' }} {{ doc.model or '' }}</td></tr>
+<tr><td class="lbl">Item Description</td><td colspan="3">{{ doc.item_description or '' }}{% if doc.isc_part_no %} &nbsp; <b>ISC PN: {{ doc.isc_part_no }}</b>{% endif %}</td></tr>
+<tr><td class="lbl">Date Blue Sheet Completed</td><td>{{ doc.get_formatted('date_completed') }}</td><td class="lbl">Date Dispatch</td><td>{{ doc.date_dispatch or 'TBA' }}</td></tr></table>
+<table><colgroup><col style="width:16%"><col style="width:11%"><col style="width:19%"><col style="width:7%"><col style="width:6%"><col style="width:7%"><col style="width:11%"><col style="width:11%"><col style="width:6%"><col style="width:6%"></colgroup><tr class="sec c"><th>PR/PO No</th><th>Part No / Stock Code</th><th>Material Description</th><th>Actual Used Qty</th><th>Scrap %</th><th>Total Qty</th><th>Unit Cost</th><th>Total Cost</th><th>UOM</th><th>I</th></tr>
+<tr><td colspan="10" class="sec">Material Cost at {{ doc.branch_location }}</td></tr>
+{% for r in doc.items %}<tr><td>{{ r.ref_name or '' }}</td><td>{{ r.item_code }}</td><td>{{ r.description or '' }}</td><td class="r">{{ r.actual_used_qty or '' }}</td><td class="r">{{ r.scrap_percent or '' }}</td><td class="r">{{ r.total_qty }}</td><td class="r">{{ r.get_formatted('unit_cost') }}</td><td class="r">{{ r.get_formatted('total_cost') }}</td><td>{{ r.uom }}</td><td>{{ frappe.get_fullname(r.issued_by)[:2] if r.issued_by else '' }}</td></tr>{% endfor %}
+<tr class="sec"><td colspan="5" class="r">Sub Total</td><td class="r">{{ doc.total_qty }}</td><td></td><td class="r">{{ doc.get_formatted('sub_total') }}</td><td colspan="2" class="r">USD {{ '%.2f'|format(doc.total_usd or 0) }}</td></tr>
+<tr class="sec"><td colspan="5" class="r">GRAND TOTAL</td><td class="r">{{ doc.total_qty }}</td><td></td><td class="r">{{ doc.get_formatted('grand_total') }}</td><td colspan="2" class="r">USD {{ '%.2f'|format(doc.total_usd or 0) }}</td></tr></table>
+<table style="width:45%;margin-left:55%;table-layout:auto"><tr><td>Rate Rp / 1 USD</td><td class="r">{{ '{:,.2f}'.format(doc.exchange_rate or 0) }}</td></tr></table>
+<table><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr class="sec c"><td>INVENTORY</td><td>ADMINISTRATION</td><td>SALES APPROVAL</td><td>FINAL AUTHORISATION</td></tr>
+<tr><td style="height:46px">Name: {{ frappe.get_fullname(doc.inventory_by) if doc.inventory_by else '' }}<br>Date: {{ doc.get_formatted('inventory_on') if doc.inventory_on else '' }}</td>
+<td>Name: {{ frappe.get_fullname(doc.admin_by) if doc.admin_by else '' }}<br>Date: {{ doc.get_formatted('admin_on') if doc.admin_on else '' }}</td>
+<td>Name: {{ frappe.get_fullname(doc.sales_by) if doc.sales_by else '' }}<br>Date: {{ doc.get_formatted('sales_on') if doc.sales_on else '' }}</td>
+<td>Name: {{ frappe.get_fullname(doc.final_by) if doc.final_by else '' }}<br>Date: {{ doc.get_formatted('final_on') if doc.final_on else '' }}</td></tr></table>
+<div class="ft">Doc # ISC-CD-10116-Rev10 &nbsp; Legend: I = Initial Person Stock Out Inventory</div></div>""")

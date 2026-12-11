@@ -23,7 +23,6 @@ def after_migrate():
 	create_custom_fields(CUSTOM_FIELDS, ignore_validate=True)
 	setup_naming()
 	setup_mr_workflow()
-	setup_blue_sheet_workflow()
 	setup_print_formats()
 	seed_letter_head()
 	frappe.db.commit()
@@ -151,37 +150,6 @@ def setup_mr_workflow():
 			{"state": "Pending Approval", "action": "Approve", "next_state": "Approved", "allowed": "Production Manager"},
 			{"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Production Manager"},
 			{"state": "Rejected", "action": "Request Approval", "next_state": "Pending Approval", "allowed": "Section Head"},
-		],
-	}).insert(ignore_permissions=True)
-
-
-def setup_blue_sheet_workflow():
-	"""Blue Sheet sign-off chain (as printed on the sheet): Administration -> Sales Approval -> Inventory -> Final Authorisation."""
-	name = "Indocool Blue Sheet Approval"
-	for s, style in [("Draft", "Warning"), ("Pending Sales Approval", "Primary"), ("Pending Inventory", "Primary"),
-			("Pending Final Authorisation", "Primary"), ("Authorised", "Success")]:
-		if not frappe.db.exists("Workflow State", s):
-			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": s, "style": style}).insert(ignore_permissions=True)
-	for a in ["Submit to Sales", "Approve Sales", "Release Stock", "Authorise"]:
-		if not frappe.db.exists("Workflow Action Master", a):
-			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": a}).insert(ignore_permissions=True)
-	if frappe.db.exists("Workflow", name):
-		return
-	frappe.get_doc({
-		"doctype": "Workflow", "workflow_name": name, "document_type": "Blue Sheet", "is_active": 1,
-		"workflow_state_field": "workflow_state", "send_email_alert": 0,
-		"states": [
-			{"state": "Draft", "doc_status": "0", "allow_edit": "Office Admin"},
-			{"state": "Pending Sales Approval", "doc_status": "0", "allow_edit": "Customer Support"},
-			{"state": "Pending Inventory", "doc_status": "0", "allow_edit": "Warehouse"},
-			{"state": "Pending Final Authorisation", "doc_status": "0", "allow_edit": "Production Manager"},
-			{"state": "Authorised", "doc_status": "1", "allow_edit": "Production Manager"},
-		],
-		"transitions": [
-			{"state": "Draft", "action": "Submit to Sales", "next_state": "Pending Sales Approval", "allowed": "Office Admin"},
-			{"state": "Pending Sales Approval", "action": "Approve Sales", "next_state": "Pending Inventory", "allowed": "Customer Support"},
-			{"state": "Pending Inventory", "action": "Release Stock", "next_state": "Pending Final Authorisation", "allowed": "Warehouse"},
-			{"state": "Pending Final Authorisation", "action": "Authorise", "next_state": "Authorised", "allowed": "Production Manager"},
 		],
 	}).insert(ignore_permissions=True)
 

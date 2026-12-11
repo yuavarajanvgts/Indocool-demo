@@ -100,13 +100,31 @@ class JobSummary(Document):
 		return total
 
 	def _labour(self):
-		"""Return (hours, cost). Estimate = planned op time; Final = actual job-card time."""
+		"""Return (hours, cost). Estimate = planned op time. Final = manual time cards
+		(Daily Time Sheet) if any exist, else actual job-card time, else planned."""
 		wo = self._work_order()
-		if self.summary_type == "Final" and wo:
-			hours, cost = self._actual_labour(wo)
+		if self.summary_type == "Final":
+			hours, cost = self._timecard_labour()
 			if hours:
 				return hours, cost
+			if wo:
+				hours, cost = self._actual_labour(wo)
+				if hours:
+					return hours, cost
 		return self._planned_labour(wo)
+
+	def _timecard_labour(self):
+		"""Labour logged against this job on submitted Daily Time Sheets (the client's source)."""
+		rows = frappe.get_all(
+			"Daily Time Sheet Entry",
+			filters={"job": self.job, "docstatus": 1, "parenttype": "Daily Time Sheet"},
+			fields=["minutes", "amount"],
+		)
+		minutes = sum(flt(r.minutes) for r in rows)
+		cost = sum(flt(r.amount) for r in rows)
+		if minutes:
+			return minutes / 60.0, cost
+		return 0, 0
 
 	def _planned_labour(self, wo):
 		hours = cost = 0.0

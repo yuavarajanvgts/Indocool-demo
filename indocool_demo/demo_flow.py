@@ -34,6 +34,12 @@ def _default_bom(item):
 	return (frappe.db.get_value("BOM", {"item": item, "is_active": 1, "is_default": 1}, "name")
 		or frappe.db.get_value("BOM", {"item": item, "is_active": 1}, "name"))
 
+
+def _customer(name):
+	"""Resolve a customer by its name to the actual record id (CUS-####). The specs
+	carry the readable name; the record is named by series."""
+	return frappe.db.get_value("Customer", {"customer_name": name}, "name") or name
+
 APP_ROLES = ["Customer Support", "Office Admin", "Production Manager", "PPC", "Section Head", "Engineering", "Warehouse", "Procurement"]
 
 # Each spec builds ONE complete end-to-end job (Logbook -> Office WO -> Engineering
@@ -59,13 +65,56 @@ JOB_SPECS = [
 	 "order_description": "Recondition", "drawing_no": "GA-17A-OC-01",
 	 "drawing_desc": "Oil Cooler Assembly D375 - General Arrangement",
 	 "procure_item": None, "supplier": None},
+	{"fg": "FG-INTCLR-PC200", "customer": "Trakindo Utama, PT", "qty": 1,
+	 "equipment": "Excavator", "make": "Komatsu", "model": "PC200-8", "isc_part_no": "6754-61-2110",
+	 "description": "1x Recore Intercooler Core Assembly suit Komatsu PC200-8",
+	 "order_description": "Recore / Re-tube", "drawing_no": "GA-67-IC-01",
+	 "drawing_desc": "Intercooler Core PC200 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "FG-FTANK-HD785", "customer": "Bukit Makmur Mandiri Utama, PT", "qty": 1,
+	 "equipment": "Dump Truck", "make": "Komatsu", "model": "HD785-7", "isc_part_no": "561-04-81110",
+	 "description": "1x Fabricate Fuel Tank Assembly suit Komatsu HD785-7",
+	 "order_description": "Fabrication", "drawing_no": "GA-56-FT-01",
+	 "drawing_desc": "Fuel Tank Assembly HD785 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "FG-RTRAD-PC800", "customer": "Pamapersada Nusantara, PT", "qty": 1,
+	 "equipment": "Excavator", "make": "Komatsu", "model": "PC800-8", "isc_part_no": "20Y-03-42121",
+	 "description": "1x Recore Radiator Assembly suit Komatsu PC800-8",
+	 "order_description": "Recore / Re-tube", "drawing_no": "GA-20Y-RAD-01",
+	 "drawing_desc": "Radiator Assembly PC800 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "S-2769-135", "customer": "United Tractors, PT", "qty": 1,
+	 "equipment": "Dozer", "make": "Komatsu", "model": "D85ESS-2", "isc_part_no": "61181B",
+	 "description": "1x Ea Fabricate Steel Work for Removable Tube Radiator suit Komatsu D85ESS",
+	 "order_description": "Fabrication", "drawing_no": "GA-18882-01",
+	 "drawing_desc": "Steel Work Radiator - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "FG-OILCLR-D375", "customer": "Trakindo Utama, PT", "qty": 1,
+	 "equipment": "Dozer", "make": "Komatsu", "model": "D375A-5", "isc_part_no": "17A-03-11320",
+	 "description": "1x Recondition Oil Cooler Assembly suit Komatsu D375A-5",
+	 "order_description": "Recondition", "drawing_no": "GA-17A-OC-01",
+	 "drawing_desc": "Oil Cooler Assembly D375 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "FG-INTCLR-PC200", "customer": "ISC STOCK BGR", "qty": 1,
+	 "equipment": "Excavator", "make": "Komatsu", "model": "PC200-8", "isc_part_no": "6754-61-2110",
+	 "description": "1x ISC Stock - Intercooler Core Assembly suit Komatsu PC200-8",
+	 "order_description": "Fabrication", "drawing_no": "GA-67-IC-01",
+	 "drawing_desc": "Intercooler Core PC200 - General Arrangement",
+	 "procure_item": None, "supplier": None},
+	{"fg": "FG-FTANK-HD785", "customer": "Trakindo Utama, PT", "qty": 1,
+	 "equipment": "Dump Truck", "make": "Komatsu", "model": "HD785-7", "isc_part_no": "561-04-81110",
+	 "description": "1x Fabricate Fuel Tank Assembly suit Komatsu HD785-7",
+	 "order_description": "Fabrication", "drawing_no": "GA-56-FT-01",
+	 "drawing_desc": "Fuel Tank Assembly HD785 - General Arrangement",
+	 "procure_item": None, "supplier": None},
 ]
 
 
 # Transactional doctypes created by the flow, in safe teardown order
 # (consuming / dependent documents first, Logbook last).
-FLOW_DOCTYPES = ["Job Card", "Stock Entry", "Purchase Receipt", "Purchase Order",
-	"Material Request", "Work Order", "Engineering Package", "Office Work Order", "Logbook"]
+FLOW_DOCTYPES = ["Daily Time Sheet", "Job Summary", "Blue Sheet", "Job Card", "Stock Entry",
+	"Purchase Receipt", "Purchase Order", "Material Request", "Work Order",
+	"Engineering Package", "Office Work Order", "Logbook"]
 # Ledger / valuation artifacts to scrub so the stock ledger returns to empty.
 LEDGER_DOCTYPES = ["Stock Ledger Entry", "Bin", "Stock Reservation Entry",
 	"Serial and Batch Bundle", "Repost Item Valuation", "GL Entry", "Payment Ledger Entry"]
@@ -162,7 +211,7 @@ def run_job(spec, company, abbr):
 
 	# ---- 1-3  Logbook (WIP) ----
 	lb = frappe.new_doc("Logbook")
-	lb.update({"customer": spec["customer"], "job_type": "General Manufacturing", "status": "WIP",
+	lb.update({"customer": _customer(spec["customer"]), "job_type": "General Manufacturing", "status": "WIP",
 		"requested_by": "Via WhatsApp", "description": spec["description"],
 		"equipment": spec.get("equipment"), "make": spec.get("make"), "model": spec.get("model"),
 		"isc_part_no": spec.get("isc_part_no"), "stock_code": FG})
@@ -208,6 +257,11 @@ def run_job(spec, company, abbr):
 		"use_multi_level_bom": 0, "job_number": job, "office_work_order": owo.name,
 		"special_instruction": f"Produce {qty} x EA {FG} as per engineering design"})
 	wo.set_work_order_operations()
+	# Labour is costed via the Daily Time Sheet, not rolled into the manufactured stock
+	# value, so keep the Work Order operations' rate at 0 (the BOM keeps its rate for the
+	# time card). This also avoids an operating-cost GL line the demo CoA isn't set up for.
+	for o in wo.operations:
+		o.hour_rate = 0
 	wo.insert(ignore_permissions=True)
 	wo.submit()
 	print(f"[7]   Production Work Order {wo.name} submitted (qty {wo.qty})")
@@ -230,12 +284,18 @@ def run_job(spec, company, abbr):
 		print(f"[14]  Purchase Order {po.name} -> Purchase Receipt {pr.name} ({need} x {procure_item} into {main})")
 
 	# ---- 10 & 13  Stock-transfer MR main -> section stores, approved, executed ----
+	# (only for components whose section warehouse differs from the main store; when
+	# everything is stocked in the single main store there is nothing to transfer.)
 	transfer_items = [{"item_code": i.item_code, "qty": i.qty * qty, "from_warehouse": main,
-		"warehouse": i.source_warehouse} for i in bom_doc.items]
-	mr_tr = _material_request(company, job, "Material Transfer", "Stock Transfer", transfer_items)
-	_approve(mr_tr)
-	se_tr = _transfer_stock(mr_tr.name)
-	print(f"[10/13] Transfer MR {mr_tr.name} approved -> Stock Entry {se_tr.name} (main -> section stores)")
+		"warehouse": i.source_warehouse} for i in bom_doc.items if i.source_warehouse and i.source_warehouse != main]
+	mr_tr = se_tr = None
+	if transfer_items:
+		mr_tr = _material_request(company, job, "Material Transfer", "Stock Transfer", transfer_items)
+		_approve(mr_tr)
+		se_tr = _transfer_stock(mr_tr.name)
+		print(f"[10/13] Transfer MR {mr_tr.name} approved -> Stock Entry {se_tr.name} (main -> section stores)")
+	else:
+		print("[10/13] No section transfer needed (all components sourced from the main store)")
 
 	# ---- 15  Carry out manufacturing ----
 	se_wip = _wo_stock_entry(wo.name, "Material Transfer for Manufacture")
@@ -251,6 +311,18 @@ def run_job(spec, company, abbr):
 	lb.reload()
 	print(f"[16-17] complete_job -> Logbook {job} status = '{lb.status}' ({result})")
 
+	# ---- 18  Labour time cards (Daily Time Sheet) ----
+	dts = _seed_time_sheet(job, wo.name)
+	print(f"[18]  Daily Time Sheet {dts} (labour logged per operation)")
+
+	# ---- 18b  Blue Sheet (material cost sheet; feeds the Job Summary) ----
+	bs = _seed_blue_sheet(job)
+	print(f"[18b] Blue Sheet {bs} (material cost)")
+
+	# ---- 19  Job Summary: Estimate + Final (costing) ----
+	ejs, fjs = _seed_job_summaries(job)
+	print(f"[19]  Job Summary {ejs} (Estimate) + {fjs} (Final)")
+
 	frappe.db.commit()
 	print("==================  FLOW COMPLETE  ==================")
 	print(f"Job {job}:  WIP  ->  {lb.status}")
@@ -259,7 +331,8 @@ def run_job(spec, company, abbr):
 	print(f"  Production WO ........ {wo.name}  ({wo.status})")
 	if po:
 		print(f"  Procurement MR ....... {mr_proc.name}  ->  PO {po.name}  ->  PR {pr.name}")
-	print(f"  Transfer MR .......... {mr_tr.name}  ->  SE {se_tr.name}")
+	if mr_tr:
+		print(f"  Transfer MR .......... {mr_tr.name}  ->  SE {se_tr.name}")
 	print(f"  Manufacture .......... {se_mfg.name}")
 	print("====================================================")
 	return {"job": job, "fg": FG, "customer": spec["customer"], "status": lb.status,
@@ -269,6 +342,59 @@ def run_job(spec, company, abbr):
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
+def _seed_time_sheet(job, wo_name):
+	"""Log shop-floor labour for the job as a Daily Time Sheet: one entry per Work
+	Order operation, minutes taken from the operation time (rounded to 15-min slots)."""
+	emp = frappe.get_all("Employee", {"status": "Active"}, pluck="name", limit=1)
+	ops = frappe.get_all("Work Order Operation", {"parent": wo_name}, ["operation", "time_in_mins"])
+	if not (emp and ops):
+		return None
+	d = frappe.new_doc("Daily Time Sheet")
+	d.date = today()
+	d.employee = emp[0]
+	for o in ops:
+		mins = max(15, int(round(flt(o.time_in_mins or 15) / 15.0)) * 15)
+		d.append("entries", {"job": job, "operation": o.operation, "minutes": mins})
+	d.insert(ignore_permissions=True)
+	d.submit()
+	return d.name
+
+
+def _seed_blue_sheet(job):
+	"""Create the Blue Sheet (material cost sheet) for the job. Lines + costs are
+	auto-populated from the job's pick list x item valuation on insert."""
+	name = f"BS-{job}"
+	if frappe.db.exists("Blue Sheet", name):
+		return name
+	bs = frappe.new_doc("Blue Sheet")
+	bs.job = job
+	bs.exchange_rate = 16000
+	bs.insert(ignore_permissions=True)
+	bs.submit()
+	return bs.name
+
+
+def _seed_job_summaries(job):
+	"""Create the Estimate and Final Job Summary for the job (Final pulls labour from
+	the time cards). Sell price is a ~1.6x markup on cost so the demo shows a profit."""
+	names = []
+	for st in ("Estimate", "Final"):
+		name = ("EJS-" if st == "Estimate" else "FJS-") + job
+		if frappe.db.exists("Job Summary", name):
+			names.append(name)
+			continue
+		js = frappe.new_doc("Job Summary")
+		js.summary_type = st
+		js.job = job
+		js.sell_price = 0
+		js.insert(ignore_permissions=True)
+		js.sell_price = round(flt(js.total_cost) * 1.6, -3) or 1000000
+		js.save(ignore_permissions=True)
+		js.submit()
+		names.append(js.name)
+	return names[0], names[1]
+
 
 def _ensure_admin_roles():
 	user = frappe.get_doc("User", "Administrator")

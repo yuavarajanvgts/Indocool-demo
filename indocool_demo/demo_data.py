@@ -131,6 +131,12 @@ def load():
 	abbr = frappe.db.get_value("Company", company, "abbr")
 	parent_wh = f"All Warehouses - {abbr}"
 
+	# The demo exercises the manufacturing job flow, not accounting; run without
+	# perpetual-inventory GL so stock entries don't need CoA account mapping the demo
+	# chart of accounts isn't set up for. (Stock quantities still track fully.)
+	if frappe.db.get_value("Company", company, "enable_perpetual_inventory"):
+		frappe.db.set_value("Company", company, "enable_perpetual_inventory", 0)
+
 	_uoms()
 	_territory()
 	_warehouses(company, parent_wh)
@@ -213,8 +219,10 @@ def _suppliers():
 
 
 def _customers():
+	# dedupe by customer_name (the record is named by series -> CUS-####), so re-seeding
+	# never creates an old-named duplicate alongside the renamed CUS-#### record.
 	for name in CUSTOMERS:
-		if not frappe.db.exists("Customer", name):
+		if not frappe.db.exists("Customer", {"customer_name": name}):
 			frappe.get_doc({"doctype": "Customer", "customer_name": name, "customer_group": "Commercial",
 				"territory": TERRITORY, "customer_type": "Company"}).insert(ignore_permissions=True)
 
@@ -253,6 +261,9 @@ def _boms(company, abbr):
 			bom.append("operations", {"operation": op, "workstation": op, "time_in_mins": mins})
 		bom.insert(ignore_permissions=True)
 		bom.submit()
+		# Populate each operation's hour_rate from its workstation so the labour rate
+		# lives on the BOM operation (the Daily Time Sheet reads it from the BOM).
+		bom.update_cost(update_hour_rate=True)
 
 
 # ---------------------------------------------------------------------------

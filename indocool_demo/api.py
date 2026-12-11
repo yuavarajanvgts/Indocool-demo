@@ -3,6 +3,22 @@ from frappe import _
 
 
 @frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def job_operations(doctype, txt, searchfield, start, page_len, filters):
+	"""Link-field query for the Daily Time Sheet process: only the operations that
+	exist on the linked job's Work Order (i.e. the job's actual Job Card processes)."""
+	job = (filters or {}).get("job")
+	if not job:
+		return []
+	wo = frappe.db.get_value("Work Order", {"job_number": job, "docstatus": ["<", 2]}, "name", order_by="modified desc")
+	if not wo:
+		return []
+	ops = frappe.get_all("Work Order Operation", {"parent": wo}, pluck="operation")
+	ops = [o for o in ops if o and (not txt or txt.lower() in o.lower())]
+	return [(o,) for o in sorted(set(ops))]
+
+
+@frappe.whitelist()
 def create_office_wo(job):
 	"""Logbook button: CS creates the office WO (SOP step 4)."""
 	if frappe.db.exists("Office Work Order", job):

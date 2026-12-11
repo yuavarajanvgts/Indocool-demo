@@ -1,41 +1,39 @@
 {
  "actions": [],
- "autoname": "field:job",
- "creation": "2026-12-09 10:00:00",
+ "allow_rename": 1,
+ "creation": "2026-12-11 10:00:00",
+ "default_print_format": "ISC Blue Sheet",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "sec_head",
   "job",
-  "branch_location",
-  "revision",
-  "cb1",
-  "job_type",
-  "date_completed",
-  "date_dispatch",
-  "sec_job",
   "customer",
+  "job_type",
   "make",
   "model",
-  "cb2",
-  "isc_part_no",
   "item_description",
-  "sec_items",
-  "fetch_info",
-  "items",
-  "sec_tot",
-  "total_qty",
+  "isc_part_no",
+  "cb_head",
+  "branch_location",
+  "revision",
+  "date_completed",
+  "date_dispatch",
   "exchange_rate",
-  "cb3",
+  "sec_materials",
+  "items",
+  "sec_totals",
+  "total_qty",
+  "cb_totals",
   "sub_total",
   "grand_total",
   "total_usd",
-  "sec_sign",
+  "sec_signoff",
   "inventory_by",
   "inventory_on",
   "admin_by",
   "admin_on",
-  "cb4",
+  "cb_signoff",
   "sales_by",
   "sales_on",
   "final_by",
@@ -43,320 +41,54 @@
   "amended_from"
  ],
  "fields": [
-  {
-   "fieldname": "sec_head",
-   "fieldtype": "Section Break",
-   "label": "Blue Sheet Extra"
-  },
-  {
-   "fieldname": "job",
-   "fieldtype": "Link",
-   "label": "Job #",
-   "options": "Logbook",
-   "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1
-  },
-  {
-   "default": "Bogor",
-   "fieldname": "branch_location",
-   "fieldtype": "Data",
-   "label": "Branch Location"
-  },
-  {
-   "default": "0",
-   "fieldname": "revision",
-   "fieldtype": "Int",
-   "label": "Revision"
-  },
-  {
-   "fieldname": "cb1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fetch_from": "job.job_type",
-   "fieldname": "job_type",
-   "fieldtype": "Data",
-   "label": "Job Type",
-   "read_only": 1
-  },
-  {
-   "default": "Today",
-   "fieldname": "date_completed",
-   "fieldtype": "Date",
-   "label": "Date Blue Sheet Completed"
-  },
-  {
-   "fieldname": "date_dispatch",
-   "fieldtype": "Data",
-   "label": "Date Dispatch",
-   "default": "TBA"
-  },
-  {
-   "fieldname": "sec_job",
-   "fieldtype": "Section Break",
-   "label": "Job Details"
-  },
-  {
-   "fetch_from": "job.customer",
-   "fieldname": "customer",
-   "fieldtype": "Link",
-   "label": "Company (Customer)",
-   "options": "Customer",
-   "read_only": 1,
-   "in_list_view": 1
-  },
-  {
-   "fetch_from": "job.make",
-   "fieldname": "make",
-   "fieldtype": "Data",
-   "label": "Make",
-   "read_only": 1
-  },
-  {
-   "fetch_from": "job.model",
-   "fieldname": "model",
-   "fieldtype": "Data",
-   "label": "Model",
-   "read_only": 1
-  },
-  {
-   "fieldname": "cb2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fetch_from": "job.isc_part_no",
-   "fieldname": "isc_part_no",
-   "fieldtype": "Data",
-   "label": "ISC PN",
-   "read_only": 1
-  },
-  {
-   "fetch_from": "job.description",
-   "fieldname": "item_description",
-   "fieldtype": "Small Text",
-   "label": "Item Description",
-   "read_only": 1
-  },
-  {
-   "fieldname": "sec_items",
-   "fieldtype": "Section Break",
-   "label": "Material Cost"
-  },
-  {
-   "fieldname": "fetch_info",
-   "fieldtype": "HTML",
-   "label": "Info",
-   "options": "<p class='text-muted'>Materials are fetched automatically when you select the Job #: Stock Entries of its Work Orders, Material Issue / Transfer Stock Entries of its Material Requests, and direct-buy (non-stock) Purchase Order items.</p>"
-  },
-  {
-   "fieldname": "items",
-   "fieldtype": "Table",
-   "label": "Materials",
-   "options": "Blue Sheet Item",
-   "reqd": 1
-  },
-  {
-   "fieldname": "sec_tot",
-   "fieldtype": "Section Break",
-   "label": "Totals"
-  },
-  {
-   "fieldname": "total_qty",
-   "fieldtype": "Float",
-   "label": "Total Qty",
-   "read_only": 1
-  },
-  {
-   "fieldname": "exchange_rate",
-   "fieldtype": "Float",
-   "label": "Rate Rp / 1 USD",
-   "precision": "2"
-  },
-  {
-   "fieldname": "cb3",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "sub_total",
-   "fieldtype": "Currency",
-   "label": "Sub Total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "grand_total",
-   "fieldtype": "Currency",
-   "label": "Grand Total",
-   "read_only": 1,
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "total_usd",
-   "fieldtype": "Currency",
-   "label": "Grand Total (USD)",
-   "options": "USD",
-   "read_only": 1
-  },
-  {
-   "fieldname": "sec_sign",
-   "fieldtype": "Section Break",
-   "label": "Sign-off (set by workflow)"
-  },
-  {
-   "fieldname": "inventory_by",
-   "fieldtype": "Link",
-   "label": "Inventory",
-   "options": "User",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "inventory_on",
-   "fieldtype": "Date",
-   "label": "Inventory Date",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "admin_by",
-   "fieldtype": "Link",
-   "label": "Administration",
-   "options": "User",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "admin_on",
-   "fieldtype": "Date",
-   "label": "Administration Date",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "cb4",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "sales_by",
-   "fieldtype": "Link",
-   "label": "Sales Approval",
-   "options": "User",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "sales_on",
-   "fieldtype": "Date",
-   "label": "Sales Approval Date",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "final_by",
-   "fieldtype": "Link",
-   "label": "Final Authorisation",
-   "options": "User",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "final_on",
-   "fieldtype": "Date",
-   "label": "Final Authorisation Date",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Blue Sheet",
-   "print_hide": 1,
-   "read_only": 1
-  }
+  {"fieldname": "sec_head", "fieldtype": "Section Break", "label": "Job"},
+  {"fieldname": "job", "fieldtype": "Link", "label": "Job Number", "options": "Logbook", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fetch_from": "job.customer", "fieldname": "customer", "fieldtype": "Link", "label": "Customer", "options": "Customer", "read_only": 1, "in_list_view": 1},
+  {"fetch_from": "job.job_type", "fieldname": "job_type", "fieldtype": "Data", "label": "Job Type", "read_only": 1},
+  {"fetch_from": "job.make", "fieldname": "make", "fieldtype": "Data", "label": "Make", "read_only": 1},
+  {"fetch_from": "job.model", "fieldname": "model", "fieldtype": "Data", "label": "Model", "read_only": 1},
+  {"fetch_from": "job.description", "fieldname": "item_description", "fieldtype": "Small Text", "label": "Item Description", "read_only": 1},
+  {"fetch_from": "job.isc_part_no", "fieldname": "isc_part_no", "fieldtype": "Data", "label": "ISC Part No", "read_only": 1},
+  {"fieldname": "cb_head", "fieldtype": "Column Break"},
+  {"default": "Bogor", "fetch_from": "job.isc_location", "fieldname": "branch_location", "fieldtype": "Data", "label": "Branch Location"},
+  {"default": "0", "fieldname": "revision", "fieldtype": "Int", "label": "Revision"},
+  {"default": "Today", "fieldname": "date_completed", "fieldtype": "Date", "label": "Date Blue Sheet Completed"},
+  {"default": "TBA", "fieldname": "date_dispatch", "fieldtype": "Data", "label": "Date Dispatch"},
+  {"default": "16000", "description": "Rp per 1 USD.", "fieldname": "exchange_rate", "fieldtype": "Currency", "label": "Exchange Rate (1 USD)"},
+  {"fieldname": "sec_materials", "fieldtype": "Section Break", "label": "Material Cost"},
+  {"description": "Leave empty and save to auto-fill from the job's pick list (qty × item valuation).", "fieldname": "items", "fieldtype": "Table", "label": "Materials", "options": "Blue Sheet Item"},
+  {"fieldname": "sec_totals", "fieldtype": "Section Break"},
+  {"fieldname": "total_qty", "fieldtype": "Float", "label": "Total Qty", "read_only": 1},
+  {"fieldname": "cb_totals", "fieldtype": "Column Break"},
+  {"fieldname": "sub_total", "fieldtype": "Currency", "label": "Sub Total", "read_only": 1},
+  {"fieldname": "grand_total", "fieldtype": "Currency", "label": "Grand Total", "read_only": 1},
+  {"fieldname": "total_usd", "fieldtype": "Float", "label": "Total USD", "read_only": 1, "precision": "2"},
+  {"fieldname": "sec_signoff", "fieldtype": "Section Break", "label": "Sign-off"},
+  {"fieldname": "inventory_by", "fieldtype": "Link", "label": "Inventory By", "options": "User"},
+  {"fieldname": "inventory_on", "fieldtype": "Date", "label": "Inventory Date"},
+  {"fieldname": "admin_by", "fieldtype": "Link", "label": "Administration By", "options": "User"},
+  {"fieldname": "admin_on", "fieldtype": "Date", "label": "Administration Date"},
+  {"fieldname": "cb_signoff", "fieldtype": "Column Break"},
+  {"fieldname": "sales_by", "fieldtype": "Link", "label": "Sales Approval By", "options": "User"},
+  {"fieldname": "sales_on", "fieldtype": "Date", "label": "Sales Approval Date"},
+  {"fieldname": "final_by", "fieldtype": "Link", "label": "Final Authorisation By", "options": "User", "no_copy": 1, "read_only": 1},
+  {"fieldname": "final_on", "fieldtype": "Date", "label": "Final Authorisation Date", "no_copy": 1, "read_only": 1},
+  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "no_copy": 1, "options": "Blue Sheet", "print_hide": 1, "read_only": 1}
  ],
- "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-09 20:00:00.000000",
+ "modified": "2026-12-11 10:00:00",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Blue Sheet",
  "owner": "Administrator",
  "permissions": [
-  {
-   "role": "System Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "print": 1,
-   "email": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1
-  },
-  {
-   "role": "Office Admin",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "print": 1,
-   "email": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1
-  },
-  {
-   "role": "Customer Support",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "print": 1,
-   "email": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1
-  },
-  {
-   "role": "Warehouse",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "print": 1,
-   "email": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1
-  },
-  {
-   "role": "Production Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "print": 1,
-   "email": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1
-  }
+  {"cancel": 1, "create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "System Manager", "share": 1, "submit": 1, "write": 1},
+  {"cancel": 1, "create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "Section Head", "share": 1, "submit": 1, "write": 1},
+  {"cancel": 1, "create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "Production Manager", "share": 1, "submit": 1, "write": 1},
+  {"email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "Office Admin", "share": 1}
  ],
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

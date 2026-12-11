@@ -1,11 +1,13 @@
 import frappe
 
-REMOVED = ["Blue Sheet", "Blue Sheet Item", "Job Summary", "Office WO Issued To", "Production WO Issued To"]
-PRINT_FORMATS = ["ISC Blue Sheet", "ISC Job Summary"]
+# Blue Sheet and Job Summary were later reinstated, so they are NOT removed here anymore.
+REMOVED = ["Office WO Issued To", "Production WO Issued To"]
+PRINT_FORMATS = []
 
 
 def execute():
-	"""Blue Sheet, Job Summary and the 'Issued To' tables were dropped from the app: remove them (and their data) from existing sites."""
+	"""The 'Issued To' child tables were dropped from the app: remove them from existing sites.
+	(Blue Sheet and Job Summary are reinstated elsewhere, so they are intentionally kept.)"""
 	for pf in PRINT_FORMATS:
 		if frappe.db.exists("Print Format", pf):
 			frappe.delete_doc("Print Format", pf, force=1, ignore_permissions=True)

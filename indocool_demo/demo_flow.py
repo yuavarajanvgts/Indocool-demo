@@ -21,7 +21,7 @@ import math
 
 import frappe
 from frappe.model.workflow import apply_workflow
-from frappe.utils import add_to_date, flt, now_datetime, today
+from frappe.utils import add_to_date, flt, get_datetime, today
 
 from indocool_demo import api, demo_data
 
@@ -345,17 +345,25 @@ def run_job(spec, company, abbr):
 
 def _seed_time_sheet(job, wo_name):
 	"""Log shop-floor labour for the job as a Daily Time Sheet: one entry per Work
-	Order operation, minutes taken from the operation time (rounded to 15-min slots)."""
+	Order operation. Each entry carries actual From/To times (the doctype computes
+	minutes from them and mirrors them into the Job Card Time Logs); the operations
+	are chained back-to-back through the workday starting at 08:00."""
 	emp = frappe.get_all("Employee", {"status": "Active"}, pluck="name", limit=1)
-	ops = frappe.get_all("Work Order Operation", {"parent": wo_name}, ["operation", "time_in_mins"])
+	ops = frappe.get_all("Work Order Operation", {"parent": wo_name},
+		["operation", "time_in_mins"], order_by="idx asc")
 	if not (emp and ops):
 		return None
 	d = frappe.new_doc("Daily Time Sheet")
 	d.date = today()
 	d.employee = emp[0]
+	cursor = get_datetime(f"{today()} 08:00:00")
 	for o in ops:
 		mins = max(15, int(round(flt(o.time_in_mins or 15) / 15.0)) * 15)
-		d.append("entries", {"job": job, "operation": o.operation, "minutes": mins})
+		start = cursor
+		end = add_to_date(start, minutes=mins)
+		d.append("entries", {"job": job, "operation": o.operation,
+			"from_time": start, "to_time": end})
+		cursor = end
 	d.insert(ignore_permissions=True)
 	d.submit()
 	return d.name
@@ -378,6 +386,10 @@ def _seed_blue_sheet(job):
 def _seed_job_summaries(job):
 	"""Create the Estimate and Final Job Summary for the job (Final pulls labour from
 	the time cards). Sell price is a ~1.6x markup on cost so the demo shows a profit."""
+	# Freight / other costs are mandatory; Final runs a touch higher than the
+	# Estimate so the cost-variance table shows real Over lines.
+	COSTS = {"Estimate": {"freight": 250000, "other_cost": 150000},
+		"Final": {"freight": 300000, "other_cost": 180000}}
 	names = []
 	for st in ("Estimate", "Final"):
 		name = ("EJS-" if st == "Estimate" else "FJS-") + job
@@ -387,6 +399,8 @@ def _seed_job_summaries(job):
 		js = frappe.new_doc("Job Summary")
 		js.summary_type = st
 		js.job = job
+		js.freight = COSTS[st]["freight"]
+		js.other_cost = COSTS[st]["other_cost"]
 		js.sell_price = 0
 		js.insert(ignore_permissions=True)
 		js.sell_price = round(flt(js.total_cost) * 1.6, -3) or 1000000
@@ -499,32 +513,15 @@ def _wo_stock_entry(wo_name, purpose):
 	return se
 
 
-# Shared, ever-advancing shop-floor clock. Every job-card time log gets its own
-# slot so operations on the same workstation never overlap (across jobs too), which
-# would otherwise raise OverlapError. Slot length is fixed and small - the time log
-# only has to be valid and non-overlapping, it need not match the BOM operation time.
-_SLOT_MINS = 30
-_shop_clock = None
-
-
-def _next_slot():
-	global _shop_clock
-	if _shop_clock is None:
-		# start a few days back so all the slots land in the past
-		_shop_clock = add_to_date(now_datetime(), days=-30)
-	start = _shop_clock
-	end = add_to_date(start, minutes=_SLOT_MINS)
-	_shop_clock = add_to_date(end, minutes=1)
-	return start, end
-
-
 def _complete_job_cards(wo_name):
 	cards = frappe.get_all("Job Card", filters={"work_order": wo_name}, order_by="sequence_id asc, idx asc", pluck="name")
 	for name in cards:
 		jc = frappe.get_doc("Job Card", name)
 		qty = jc.for_quantity or 1
-		start, end = _next_slot()
-		jc.append("time_logs", {"from_time": start, "to_time": end, "completed_qty": qty})
+		# Status + quantity acknowledgement only — no fabricated time log. Clean employee
+		# time logs are mirrored in later from the Daily Time Sheet (step 18).
+		jc.custom_started = 1
+		jc.custom_completed_qty = qty
 		jc.save(ignore_permissions=True)
 		jc.submit()
 	return len(cards)

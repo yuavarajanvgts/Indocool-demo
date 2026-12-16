@@ -140,12 +140,14 @@
   {
    "fieldname": "freight",
    "fieldtype": "Currency",
-   "label": "Freight"
+   "label": "Freight",
+   "reqd": 1
   },
   {
    "fieldname": "other_cost",
    "fieldtype": "Currency",
-   "label": "Other Cost"
+   "label": "Other Cost",
+   "reqd": 1
   },
   {
    "fieldname": "cb_cost",
@@ -160,7 +162,8 @@
   {
    "fieldname": "sell_price",
    "fieldtype": "Currency",
-   "label": "Sell Price"
+   "label": "Sell Price",
+   "reqd": 1
   },
   {
    "fieldname": "profit",

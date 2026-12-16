@@ -208,8 +208,9 @@
   },
   {
    "fieldname": "final_packaging_type",
-   "fieldtype": "Data",
-   "label": "Final Packaging Type"
+   "fieldtype": "Link",
+   "label": "Final Packaging Type",
+   "options": "Package Type"
   },
   {
    "fieldname": "final_transport_type",

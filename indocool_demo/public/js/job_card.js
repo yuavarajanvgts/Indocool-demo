@@ -12,7 +12,7 @@ frappe.ui.form.on("Job Card", {
 		}
 		if (frm.doc.docstatus !== 0) return;
 
-		const started = (frm.doc.time_logs || []).some((r) => r.from_time);
+		const started = Boolean(frm.doc.custom_started);
 		const done = frm.doc.for_quantity && flt(frm.doc.total_completed_qty) >= flt(frm.doc.for_quantity);
 
 		if (!started) {
@@ -29,9 +29,9 @@ function inject_hide_css() {
 }
 
 function start_job(frm) {
-	// Just mark the operation started — an open time log (no employee, no end time).
-	frm.add_child("time_logs", { from_time: frappe.datetime.now_datetime() });
-	frm.refresh_field("time_logs");
+	// Mark the operation started — status only, no time log. Labour (clean employee
+	// time-log rows) is attributed on the Daily Time Sheet, never on the Job Card itself.
+	frm.set_value("custom_started", 1);
 	frm.save().then(() => frappe.show_alert({ message: __("Job started"), indicator: "green" }));
 }
 
@@ -39,15 +39,8 @@ function complete_job(frm) {
 	frappe.prompt(
 		[{ fieldname: "qty", label: __("Completed Qty"), fieldtype: "Float", reqd: 1, default: frm.doc.for_quantity }],
 		(v) => {
-			const now = frappe.datetime.now_datetime();
-			const open = (frm.doc.time_logs || []).filter((r) => !r.to_time);
-			if (open.length) {
-				open[open.length - 1].to_time = now;
-				open[open.length - 1].completed_qty = v.qty;
-			} else {
-				frm.add_child("time_logs", { from_time: now, to_time: now, completed_qty: v.qty });
-			}
-			frm.refresh_field("time_logs");
+			// Record the completed quantity on the card (not as a time log) and submit.
+			frm.set_value("custom_completed_qty", v.qty);
 			frm.savesubmit().then(() => frappe.show_alert({ message: __("Job completed"), indicator: "green" }));
 		},
 		__("Complete Job"),

@@ -88,6 +88,38 @@ def mr_items_for_job(job):
 
 
 @frappe.whitelist()
+def required_item_availability(work_order):
+	"""For each required item on a Work Order, report the required qty, the qty on hand
+	in the WIP warehouse, and the qty on hand in that row's source warehouse. Lets the
+	user decide per item whether to raise a Material Request (purchase) or a Stock Entry
+	for material transfer for manufacture. Read-only: no documents are changed."""
+	from erpnext.stock.utils import get_latest_stock_qty
+
+	wo = frappe.get_doc("Work Order", work_order)
+	wip_warehouse = wo.wip_warehouse
+	rows = []
+	for item in wo.required_items:
+		source_qty = (
+			get_latest_stock_qty(item.item_code, item.source_warehouse)
+			if item.source_warehouse
+			else 0
+		)
+		wip_qty = get_latest_stock_qty(item.item_code, wip_warehouse) if wip_warehouse else 0
+		rows.append({
+			"name": item.name,
+			"item_code": item.item_code,
+			"item_name": item.item_name,
+			"stock_uom": item.stock_uom,
+			"required_qty": item.required_qty,
+			"source_warehouse": item.source_warehouse,
+			"wip_warehouse": wip_warehouse,
+			"available_qty_at_source_warehouse": source_qty or 0,
+			"available_qty_at_wip_warehouse": wip_qty or 0,
+		})
+	return rows
+
+
+@frappe.whitelist()
 def office_wo_qr(name):
 	"""QR code (SVG data URI, via Frappe's built-in get_qr_code) that opens the Office Work Order
 	in the 'ISC Office Work Order' print format."""

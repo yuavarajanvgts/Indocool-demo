@@ -147,9 +147,11 @@
    "label": "Scheduling & Dispatch"
   },
   {
+   "depends_on": "eval:doc.item_received_date",
    "fieldname": "item_received_date",
    "fieldtype": "Date",
-   "label": "Date Item Received"
+   "label": "Date Item Received",
+   "read_only": 1
   },
   {
    "fieldname": "est_dispatch_days",
@@ -161,9 +163,11 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.finish_date",
    "fieldname": "finish_date",
    "fieldtype": "Date",
-   "label": "Date Finished"
+   "label": "Date Finished",
+   "read_only": 1
   },
   {
    "fieldname": "sec",
@@ -199,7 +203,8 @@
    "fieldtype": "Link",
    "label": "ISC Stock Code (Finished Item)",
    "link_filters": "[[\"Item\",\"item_group\",\"=\",\"Products\"]]",
-   "options": "Item"
+   "options": "Item",
+   "reqd": 1
   }
  ],
  "link_display_mode": "Search",

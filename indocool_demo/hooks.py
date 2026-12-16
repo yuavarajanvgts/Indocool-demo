@@ -296,6 +296,12 @@ override_whitelisted_methods = {
 	"erpnext.stock.doctype.material_request.material_request.make_purchase_order": "indocool_demo.events.make_purchase_order",
 }
 
+# The Job Card is a status + quantity acknowledgement here; it never creates its own
+# time logs (those are mirrored in, clean, from the Daily Time Sheet). See the override.
+override_doctype_class = {
+	"Job Card": ["indocool_demo.overrides.job_card.ISCJobCard"],
+}
+
 after_install = "indocool_demo.setup.after_install"
 after_migrate = "indocool_demo.setup.after_migrate"
 
@@ -306,7 +312,7 @@ doctype_js = {"Work Order": "public/js/work_order.js", "Material Request": "publ
 # Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)
 fixtures = [
 	{"dt": "Letter Head", "filters": [["name", "=", "Indocool"]]},
-	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item", "Purchase Order", "Job Card Time Log"]]]},
+	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item", "Purchase Order", "Job Card", "Job Card Time Log"]]]},
 	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", [
 		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List", "ISC Job Summary", "ISC Blue Sheet"]]]},

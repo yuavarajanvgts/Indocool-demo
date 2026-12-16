@@ -48,6 +48,15 @@ CUSTOM_FIELDS = {
 		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job #", insert_after="naming_series",
 			in_list_view=1, in_standard_filter=1, search_index=1),
 	],
+	"Job Card": [  # ISC: status + quantity acknowledgement (see overrides/job_card.py). The card
+		# never creates its own time logs — those are mirrored in, clean, from the Daily Time Sheet.
+		dict(fieldname="custom_started", fieldtype="Check", label="Started", insert_after="status",
+			read_only=1, no_copy=1, allow_on_submit=1, print_hide=1,
+			description="Set by Start Job. Marks the operation started (status -> Work In Progress) without creating a time log."),
+		dict(fieldname="custom_completed_qty", fieldtype="Float", label="Acknowledged Completed Qty",
+			insert_after="total_completed_qty", read_only=1, no_copy=1, allow_on_submit=1, print_hide=1,
+			description="Quantity entered at Complete Job. Drives Total Completed Qty without a time log."),
+	],
 	"Job Card Time Log": [  # which Daily Time Sheet created this Time Log row (traceability + cleanup on cancel)
 		dict(fieldname="daily_time_sheet", fieldtype="Link", options="Daily Time Sheet", label="Daily Time Sheet",
 			insert_after="operation", read_only=1, no_copy=1, allow_on_submit=1),

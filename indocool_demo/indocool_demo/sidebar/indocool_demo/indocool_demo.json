@@ -435,9 +435,24 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "added": 0,
+   "child": 1,
+   "collapsible": 1,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "label": "Package Type",
+   "link_to": "Package Type",
+   "link_type": "DocType",
+   "open_in_new_tab": 1,
+   "show_arrow": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-16 19:27:40.000000",
+ "modified": "2026-12-16 19:53:42.911573",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Indocool Demo",

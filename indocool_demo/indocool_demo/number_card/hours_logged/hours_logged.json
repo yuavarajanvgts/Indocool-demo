@@ -1,0 +1,22 @@
+{
+ "color": "#4F5B66",
+ "creation": "2026-12-16 19:27:40.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Hours Logged",
+ "method": "indocool_demo.time_dashboard.hours_logged",
+ "modified": "2026-12-16 19:27:40.000000",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Hours Logged",
+ "owner": "Administrator",
+ "report_function": "Sum",
+ "show_full_number": 0,
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Custom"
+}

@@ -1,4 +1,7 @@
 frappe.ui.form.on("Blue Sheet", {
+	onload(frm) {
+		indocool_demo.hide_used_jobs(frm);
+	},
 	refresh(frm) {
 		if (!frm.doc.__islocal && frm.doc.docstatus === 0) {
 			frm.add_custom_button(__("Populate from Job"), () => {

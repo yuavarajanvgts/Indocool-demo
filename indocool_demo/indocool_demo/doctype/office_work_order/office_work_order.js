@@ -1,4 +1,7 @@
 frappe.ui.form.on("Office Work Order", {
+	onload(frm) {
+		indocool_demo.hide_used_jobs(frm);
+	},
 	refresh(frm) {
 		if (frm.doc.docstatus == 1) {
 			frm.add_custom_button(__("Print"), () => {

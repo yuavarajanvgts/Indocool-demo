@@ -1,7 +1,6 @@
 {
  "color": "#E24C4C",
  "creation": "2026-12-10 11:50:53.765409",
- "currency": "INR",
  "docstatus": 0,
  "doctype": "Number Card",
  "function": "Count",
@@ -10,7 +9,7 @@
  "is_standard": 1,
  "label": "Jobs Overdue",
  "method": "indocool_demo.dashboard.overdue_jobs",
- "modified": "2026-12-10 11:50:53.765409",
+ "modified": "2026-12-16 18:32:18.000000",
  "modified_by": "Administrator",
  "module": "Indocool Demo",
  "name": "Jobs Overdue",

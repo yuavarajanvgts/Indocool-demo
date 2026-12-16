@@ -14,6 +14,9 @@ function set_default_bom(frm, force) {
 }
 
 frappe.ui.form.on("Engineering Package", {
+	onload(frm) {
+		indocool_demo.hide_used_jobs(frm);
+	},
 	refresh(frm) {
 		if (frm.doc.__islocal) return;
 		frm.add_custom_button(__("Check Availability (Step 9)"), () => {

@@ -1,0 +1,13 @@
+{
+ "creation": "2026-12-16 19:27:40.000000",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart Source",
+ "idx": 0,
+ "modified": "2026-12-16 19:27:40.000000",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Operation Time Share",
+ "owner": "Administrator",
+ "source_name": "Operation Time Share",
+ "timeseries": 0
+}

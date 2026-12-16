@@ -1,0 +1,95 @@
+{
+ "charts": [
+  {
+   "chart_name": "Hours by Operation",
+   "label": "Hours by Operation"
+  },
+  {
+   "chart_name": "Operation Time Share",
+   "label": "Operation Time Share"
+  },
+  {
+   "chart_name": "Hours by Employee",
+   "label": "Hours by Employee"
+  },
+  {
+   "chart_name": "Top Jobs by Hours",
+   "label": "Top Jobs by Hours"
+  },
+  {
+   "chart_name": "Daily Hours",
+   "label": "Daily Hours"
+  }
+ ],
+ "content": "[{\"id\": \"td1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\">Drill down: open the time entries</span>\", \"col\": 12}}, {\"id\": \"td2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Time by Operation\", \"col\": 3}}, {\"id\": \"td3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Time by Employee\", \"col\": 3}}, {\"id\": \"td4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Time by Job\", \"col\": 3}}, {\"id\": \"td5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Every Time Entry\", \"col\": 3}}, {\"id\": \"tn1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hours Today\", \"col\": 3}}, {\"id\": \"tn2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Hours Logged\", \"col\": 3}}, {\"id\": \"tn3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Operations Worked\", \"col\": 3}}, {\"id\": \"tn4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Employees Logged\", \"col\": 3}}, {\"id\": \"tc1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Hours by Operation\", \"col\": 12}}, {\"id\": \"tc2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Operation Time Share\", \"col\": 6}}, {\"id\": \"tc3\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Hours by Employee\", \"col\": 6}}, {\"id\": \"tc4\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Top Jobs by Hours\", \"col\": 6}}, {\"id\": \"tc5\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Daily Hours\", \"col\": 6}}]",
+ "creation": "2026-12-16 19:27:40.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "chart-column",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Operation Time Dashboard",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-12-16 19:48:26.000000",
+ "modified_by": "Administrator",
+ "module": "Indocool Demo",
+ "name": "Operation Time Dashboard",
+ "number_cards": [
+  {
+   "label": "Hours Today",
+   "number_card_name": "Hours Today"
+  },
+  {
+   "label": "Hours Logged",
+   "number_card_name": "Hours Logged"
+  },
+  {
+   "label": "Operations Worked",
+   "number_card_name": "Operations Worked"
+  },
+  {
+   "label": "Employees Logged",
+   "number_card_name": "Employees Logged"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 60.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "label": "Time by Operation",
+   "type": "URL",
+   "url": "/desk/query-report/Operation%20Time?group_by=Operation&period=Last%2030%20Days"
+  },
+  {
+   "color": "Grey",
+   "label": "Time by Employee",
+   "type": "URL",
+   "url": "/desk/query-report/Operation%20Time?group_by=Employee&period=Last%2030%20Days"
+  },
+  {
+   "color": "Grey",
+   "label": "Time by Job",
+   "type": "URL",
+   "url": "/desk/query-report/Operation%20Time?group_by=Job&period=Last%2030%20Days"
+  },
+  {
+   "color": "Grey",
+   "label": "Every Time Entry",
+   "type": "URL",
+   "url": "/desk/query-report/Operation%20Time?group_by=None%20(every%20entry)&period=Last%2030%20Days"
+  }
+ ],
+ "standard": 1,
+ "title": "Operation Time Dashboard",
+ "type": "Workspace"
+}

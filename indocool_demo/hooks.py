@@ -35,6 +35,10 @@ add_to_apps_screen = [
 # include js, css files in header of desk.html
 # app_include_css = "/assets/indocool_demo/css/indocool_demo.css"
 # app_include_js = "/assets/indocool_demo/js/indocool_demo.js"
+app_include_js = [
+	"/assets/indocool_demo/js/job_picker.js",
+	"/assets/indocool_demo/js/chart_drilldown.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/indocool_demo/css/indocool_demo.css"

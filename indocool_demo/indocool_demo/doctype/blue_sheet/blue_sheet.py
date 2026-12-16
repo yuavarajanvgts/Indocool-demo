@@ -14,10 +14,6 @@ class BlueSheet(Document):
 			self.populate_from_job()
 		self.compute()
 
-	def before_submit(self):
-		self.final_by = frappe.session.user
-		self.final_on = frappe.utils.today()
-
 	@frappe.whitelist()
 	def populate_from_job(self):
 		"""Fill the material lines from the job's Engineering Package pick list

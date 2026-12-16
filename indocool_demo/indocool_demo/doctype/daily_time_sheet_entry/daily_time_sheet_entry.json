@@ -8,9 +8,9 @@
   "job",
   "operation",
   "item",
-  "minutes",
-  "rate",
-  "amount"
+  "from_time",
+  "to_time",
+  "minutes"
  ],
  "fields": [
   {
@@ -42,28 +42,28 @@
    "options": "Item"
   },
   {
-   "columns": 1,
-   "description": "In 15-minute increments.",
-   "fieldname": "minutes",
-   "fieldtype": "Int",
+   "columns": 2,
+   "fieldname": "from_time",
+   "fieldtype": "Datetime",
    "in_list_view": 1,
-   "label": "Minutes",
+   "label": "From Time",
    "reqd": 1
   },
   {
    "columns": 2,
-   "fieldname": "rate",
-   "fieldtype": "Currency",
+   "fieldname": "to_time",
+   "fieldtype": "Datetime",
    "in_list_view": 1,
-   "label": "Rate / hr",
-   "read_only": 1
+   "label": "To Time",
+   "reqd": 1
   },
   {
-   "columns": 2,
-   "fieldname": "amount",
-   "fieldtype": "Currency",
+   "columns": 1,
+   "description": "Calculated from From Time and To Time.",
+   "fieldname": "minutes",
+   "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Amount",
+   "label": "Minutes",
    "read_only": 1
   }
  ],

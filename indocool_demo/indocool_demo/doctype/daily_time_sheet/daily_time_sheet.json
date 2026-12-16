@@ -14,8 +14,6 @@
   "entries",
   "sec_totals",
   "total_hours",
-  "cb_totals",
-  "total_cost",
   "amended_from"
  ],
  "fields": [
@@ -71,16 +69,6 @@
    "fieldname": "total_hours",
    "fieldtype": "Float",
    "label": "Total Hours",
-   "read_only": 1
-  },
-  {
-   "fieldname": "cb_totals",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "total_cost",
-   "fieldtype": "Currency",
-   "label": "Total Labour Cost",
    "read_only": 1
   },
   {

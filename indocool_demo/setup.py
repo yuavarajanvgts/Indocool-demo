@@ -48,6 +48,10 @@ CUSTOM_FIELDS = {
 		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job #", insert_after="naming_series",
 			in_list_view=1, in_standard_filter=1, search_index=1),
 	],
+	"Job Card Time Log": [  # which Daily Time Sheet created this Time Log row (traceability + cleanup on cancel)
+		dict(fieldname="daily_time_sheet", fieldtype="Link", options="Daily Time Sheet", label="Daily Time Sheet",
+			insert_after="operation", read_only=1, no_copy=1, allow_on_submit=1),
+	],
 	"Material Request": [
 		dict(fieldname="job_number", fieldtype="Link", options="Logbook", label="Job Number", insert_after="naming_series", reqd=0, in_standard_filter=1),
 		dict(fieldname="section_head", fieldtype="Link", options="User", label="Section Head", insert_after="job_number", default="__user"),

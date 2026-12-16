@@ -302,7 +302,7 @@ doctype_js = {"Work Order": "public/js/work_order.js", "Material Request": "publ
 # Customizations that live in the database, exported with `bench export-fixtures` (Logbook is intentionally excluded)
 fixtures = [
 	{"dt": "Letter Head", "filters": [["name", "=", "Indocool"]]},
-	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item", "Purchase Order"]]]},
+	{"dt": "Custom Field", "filters": [["dt", "in", ["Work Order", "Material Request", "Material Request Item", "Purchase Order", "Job Card Time Log"]]]},
 	{"dt": "Property Setter", "filters": [["doc_type", "in", ["Work Order", "Material Request", "Material Request Item"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", [
 		"ISC Production Work Order", "ISC Office Work Order", "ISC Raw Material List", "ISC Material Request Sheet", "ISC Pick List", "ISC Job Summary", "ISC Blue Sheet"]]]},
